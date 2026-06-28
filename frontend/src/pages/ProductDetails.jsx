@@ -11,6 +11,11 @@ import ProductCard from "../components/ProductCard";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
+const handleShare = () => {
+  navigator.clipboard.writeText(window.location.href);
+  toast.success("Product URL copied to clipboard!");
+};
+
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -56,10 +61,7 @@ function ProductDetails() {
     toast.success(`${quantity} ${product.unit}(s) added to cart!`);
   }
 
-  function handleShare() {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success("Product URL copied to clipboard!");
-  }
+
 
   if (loading) return <Loader />;
   if (!product) return <EmptyState message="The crop details could not be found." />;

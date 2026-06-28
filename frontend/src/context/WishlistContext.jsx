@@ -8,12 +8,12 @@ const WishlistContext = createContext();
 
 export function WishlistProvider({ children }) {
   // Read any saved wishlist when the app starts
-  const saved = localStorage.getItem("wishlist");
+  const saved = localStorage.getItem("wishlist:v1");
   const [items, setItems] = useState(saved ? JSON.parse(saved) : []);
 
   // Save the wishlist whenever it changes
   useEffect(() => {
-    localStorage.setItem("wishlist", JSON.stringify(items));
+    localStorage.setItem("wishlist:v1", JSON.stringify(items));
   }, [items]);
 
   // Check if a product is already in the wishlist

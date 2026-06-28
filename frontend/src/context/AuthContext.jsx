@@ -7,18 +7,18 @@ const AuthContext = createContext();
 // 2. A provider component that wraps the app and shares the user
 export function AuthProvider({ children }) {
   // Read any saved user from localStorage so the user stays logged in after refresh
-  const savedUser = localStorage.getItem("user");
+  const savedUser = localStorage.getItem("user:v1");
   const [user, setUser] = useState(savedUser ? JSON.parse(savedUser) : null);
 
   // Fetch fresh profile on mount to sync dynamic state changes (like admin approvals, wallet topups)
   useEffect(() => {
     async function fetchFreshUser() {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("token:v1");
       if (token) {
         try {
           const res = await api.get("/auth/me");
           setUser(res.data);
-          localStorage.setItem("user", JSON.stringify(res.data));
+          localStorage.setItem("user:v1", JSON.stringify(res.data));
         } catch (error) {
           // Token expired or invalid, log out
           logout();
@@ -30,8 +30,8 @@ export function AuthProvider({ children }) {
 
   // Save the user and token in localStorage and in state
   function saveLogin(data) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
+    localStorage.setItem("token:v1", data.token);
+    localStorage.setItem("user:v1", JSON.stringify(data.user));
     setUser(data.user);
   }
 
@@ -51,8 +51,8 @@ export function AuthProvider({ children }) {
 
   // Log out: clear everything saved on the client
   function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.removeItem("token:v1");
+    localStorage.removeItem("user:v1");
     setUser(null);
   }
 
@@ -61,7 +61,7 @@ export function AuthProvider({ children }) {
     setUser(prev => {
       const updated = prev ? { ...prev, ...userData } : null;
       if (updated) {
-        localStorage.setItem("user", JSON.stringify(updated));
+        localStorage.setItem("user:v1", JSON.stringify(updated));
       }
       return updated;
     });
@@ -74,7 +74,7 @@ export function AuthProvider({ children }) {
   );
 }
 
-// 3. A small helper hook so components can do: const { user } = useAuth();
+// 3. A custom hook for easy access to auth
 export function useAuth() {
   return useContext(AuthContext);
 }

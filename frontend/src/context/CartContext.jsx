@@ -8,12 +8,12 @@ const CartContext = createContext();
 
 export function CartProvider({ children }) {
   // Read any saved cart from localStorage when the app starts
-  const savedCart = localStorage.getItem("cart");
+  const savedCart = localStorage.getItem("cart:v1");
   const [items, setItems] = useState(savedCart ? JSON.parse(savedCart) : []);
 
   // Whenever the cart changes, save it to localStorage
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(items));
+    localStorage.setItem("cart:v1", JSON.stringify(items));
   }, [items]);
 
   // Add a product to the cart (or increase its quantity if already there)

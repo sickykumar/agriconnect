@@ -12,7 +12,7 @@ const api = axios.create({
 
 // Before each request, attach the saved token (if the user is logged in)
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token:v1");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

@@ -78,7 +78,7 @@ function Navbar() {
             <ShoppingBag className="w-4 h-4" />
             <span className="font-semibold text-xs">Cart</span>
             {count > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] w-5 h-5 flex items-center justify-center font-bold rounded-full border border-white dark:border-gray-900 animate-bounce">
+              <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] w-5 h-5 flex items-center justify-center font-bold rounded-full border border-white dark:border-gray-900 shadow-sm">
                 {count}
               </span>
             )}
@@ -176,7 +176,7 @@ function Navbar() {
           >
             <ShoppingBag className="w-4.5 h-4.5" />
             {count > 0 && (
-              <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] w-4.5 h-4.5 flex items-center justify-center font-bold rounded-full border border-white dark:border-gray-900 animate-bounce">
+              <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] w-4.5 h-4.5 flex items-center justify-center font-bold rounded-full border border-white dark:border-gray-900 shadow-sm">
                 {count}
               </span>
             )}

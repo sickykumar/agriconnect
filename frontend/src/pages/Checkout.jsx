@@ -19,12 +19,12 @@ function Checkout() {
   const [loading, setLoading] = useState(false);
 
   // Totals loaded from localStorage (filled in Cart page)
-  const [subtotal, setSubtotal] = useState(0);
-  const [shipping, setShipping] = useState(0);
-  const [gst, setGst] = useState(0);
-  const [discount, setDiscount] = useState(0);
-  const [grandTotal, setGrandTotal] = useState(0);
-  const [couponCode, setCouponCode] = useState("");
+  const [subtotal, setSubtotal] = useState(() => Number(localStorage.getItem("cart_subtotal:v1") || 0));
+  const [shipping, setShipping] = useState(() => Number(localStorage.getItem("cart_shipping:v1") || 0));
+  const [gst, setGst] = useState(() => Number(localStorage.getItem("cart_gst:v1") || 0));
+  const [discount, setDiscount] = useState(() => Number(localStorage.getItem("cart_discount:v1") || 0));
+  const [grandTotal, setGrandTotal] = useState(() => Number(localStorage.getItem("cart_grandTotal:v1") || 0));
+  const [couponCode, setCouponCode] = useState(() => localStorage.getItem("applied_coupon:v1") || "");
 
   // Payment simulator modal state
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -32,16 +32,6 @@ function Checkout() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
   const [processingPayment, setProcessingPayment] = useState(false);
-
-  useEffect(() => {
-    // Retrieve calculation summary
-    setSubtotal(Number(localStorage.getItem("cart_subtotal") || 0));
-    setShipping(Number(localStorage.getItem("cart_shipping") || 0));
-    setGst(Number(localStorage.getItem("cart_gst") || 0));
-    setDiscount(Number(localStorage.getItem("cart_discount") || 0));
-    setGrandTotal(Number(localStorage.getItem("cart_grandTotal") || 0));
-    setCouponCode(localStorage.getItem("applied_coupon") || "");
-  }, []);
 
   if (items.length === 0) {
     return (

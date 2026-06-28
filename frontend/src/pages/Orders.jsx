@@ -275,7 +275,7 @@ function Orders() {
               {order.status === "delivered" && (
                 <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 p-4 rounded-3xl flex items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-300">
                   <span className="flex items-center gap-1.5 font-bold">
-                    <Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-bounce" />
+                    <Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     AgriConnect 5% Delivery Cashback Credited!
                   </span>
                   <span className="font-extrabold text-sm text-emerald-650 dark:text-emerald-450 bg-emerald-100 dark:bg-emerald-950 px-3 py-1 rounded-2xl">

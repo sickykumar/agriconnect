@@ -113,10 +113,10 @@ function Profile() {
       setProfile(res.data.user);
       
       // Update session Storage if any
-      const stored = localStorage.getItem("user");
+      const stored = localStorage.getItem("user:v1");
       if (stored) {
         const u = JSON.parse(stored);
-        localStorage.setItem("user", JSON.stringify({ ...u, name, phone }));
+        localStorage.setItem("user:v1", JSON.stringify({ ...u, name, phone }));
       }
     } catch (error) {
       toast.error("Failed to update profile.");
@@ -185,6 +185,14 @@ function Profile() {
             onDragLeave={handleDrag}
             onDrop={handleDrop}
             onClick={() => document.getElementById("avatar-input").click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                document.getElementById("avatar-input").click();
+              }
+            }}
+            tabIndex={0}
+            role="button"
             className={`relative w-20 h-20 rounded-2xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden group shadow-md transition-all duration-300 ${
               avatarDragActive
                 ? "border-amber-300 bg-white/20 scale-105"

@@ -52,12 +52,12 @@ function Cart() {
 
   function handleCheckout() {
     // Save totals in localStorage to read in Checkout screen
-    localStorage.setItem("cart_subtotal", subtotal);
-    localStorage.setItem("cart_shipping", shipping);
-    localStorage.setItem("cart_gst", gst);
-    localStorage.setItem("cart_discount", discount);
-    localStorage.setItem("cart_grandTotal", grandTotal);
-    localStorage.setItem("applied_coupon", couponApplied ? coupon.toUpperCase() : "");
+    localStorage.setItem("cart_subtotal:v1", subtotal);
+    localStorage.setItem("cart_shipping:v1", shipping);
+    localStorage.setItem("cart_gst:v1", gst);
+    localStorage.setItem("cart_discount:v1", discount);
+    localStorage.setItem("cart_grandTotal:v1", grandTotal);
+    localStorage.setItem("applied_coupon:v1", couponApplied ? coupon.toUpperCase() : "");
 
     navigate("/checkout");
   }

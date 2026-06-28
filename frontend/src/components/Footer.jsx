@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Leaf, Phone, Mail, MapPin, X } from "lucide-react";
 
+const triggerChat = () => {
+  window.dispatchEvent(new Event("open-agribot"));
+};
+
 function Footer() {
   const [showTermsModal, setShowTermsModal] = useState(false);
-
-  const triggerChat = () => {
-    window.dispatchEvent(new Event("open-agribot"));
-  };
 
   return (
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 transition-colors duration-200 mt-16">

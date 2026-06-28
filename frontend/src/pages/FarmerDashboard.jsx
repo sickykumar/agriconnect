@@ -233,7 +233,7 @@ function FarmerDashboard() {
       
       // Update local storage token / session to synchronize context
       if (res.data?.user) {
-        localStorage.setItem("user", JSON.stringify(res.data.user));
+        localStorage.setItem("user:v1", JSON.stringify(res.data.user));
         // Force sync with state
         window.location.reload();
       }
@@ -814,6 +814,14 @@ function FarmerDashboard() {
                     onDragLeave={handleDrag}
                     onDrop={handleDrop}
                     onClick={() => document.getElementById("crop-image-input").click()}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        document.getElementById("crop-image-input").click();
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
                     className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all duration-300 relative ${
                       dragActive
                         ? "border-emerald-500 bg-emerald-50/15 scale-[1.01]"
