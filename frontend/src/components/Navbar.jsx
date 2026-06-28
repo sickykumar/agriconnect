@@ -4,9 +4,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 function Navbar() {
   const { user, logout } = useAuth();
+  const { count } = useCart();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -27,6 +29,19 @@ function Navbar() {
         <div className="flex items-center gap-4">
           <Link to="/" className="text-gray-700 hover:text-brand-dark transition">
             Home
+          </Link>
+
+          {/* Cart link with a count badge */}
+          <Link
+            to="/cart"
+            className="relative text-gray-700 hover:text-brand-dark transition"
+          >
+            Cart
+            {count > 0 && (
+              <span className="absolute -top-2 -right-3 bg-brand text-white text-xs rounded-full px-1.5">
+                {count}
+              </span>
+            )}
           </Link>
 
           {user ? (

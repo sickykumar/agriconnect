@@ -6,6 +6,8 @@ import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ProductDetails from "./pages/ProductDetails";
+import Cart from "./pages/Cart";
 
 function App() {
   return (
@@ -16,6 +18,26 @@ function App() {
         element={
           <Layout>
             <Home />
+          </Layout>
+        }
+      />
+
+      {/* Product details page */}
+      <Route
+        path="/products/:id"
+        element={
+          <Layout>
+            <ProductDetails />
+          </Layout>
+        }
+      />
+
+      {/* Cart page */}
+      <Route
+        path="/cart"
+        element={
+          <Layout>
+            <Cart />
           </Layout>
         }
       />

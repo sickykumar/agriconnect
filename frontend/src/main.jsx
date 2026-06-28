@@ -7,6 +7,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { CartProvider } from "./context/CartContext.jsx";
 import App from "./App.jsx";
 import "./index.css";
 
@@ -16,9 +17,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       {/* AuthProvider shares the logged-in user with the whole app */}
       <AuthProvider>
-        <App />
-        {/* Toaster shows small popup messages (success/error) */}
-        <Toaster position="top-center" />
+        {/* CartProvider shares the shopping cart with the whole app */}
+        <CartProvider>
+          <App />
+          {/* Toaster shows small popup messages (success/error) */}
+          <Toaster position="top-center" />
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

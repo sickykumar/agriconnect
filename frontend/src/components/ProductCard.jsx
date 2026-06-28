@@ -1,5 +1,7 @@
 // src/components/ProductCard.jsx
-// A reusable card that shows one product.
+// A reusable card that shows one product. Clicking it opens the details page.
+
+import { Link } from "react-router-dom";
 
 function ProductCard({ product }) {
   // Use the first image if there is one, otherwise a placeholder
@@ -9,7 +11,10 @@ function ProductCard({ product }) {
       : "https://via.placeholder.com/300x200?text=No+Image";
 
   return (
-    <div className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition">
+    <Link
+      to={`/products/${product._id}`}
+      className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition block"
+    >
       <img
         src={image}
         alt={product.name}
@@ -38,7 +43,7 @@ function ProductCard({ product }) {
           )}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
