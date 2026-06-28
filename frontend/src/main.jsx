@@ -6,6 +6,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./context/AuthContext.jsx";
 import App from "./App.jsx";
 import "./index.css";
 
@@ -13,9 +14,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* BrowserRouter lets us use different pages/URLs */}
     <BrowserRouter>
-      <App />
-      {/* Toaster shows small popup messages (success/error) */}
-      <Toaster position="top-center" />
+      {/* AuthProvider shares the logged-in user with the whole app */}
+      <AuthProvider>
+        <App />
+        {/* Toaster shows small popup messages (success/error) */}
+        <Toaster position="top-center" />
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

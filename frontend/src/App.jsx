@@ -1,13 +1,21 @@
 // src/App.jsx
-// This is the main component. For now it just shows a welcome page.
-// Later we will add routes (pages) here.
+// This sets up the pages (routes) of the app.
+
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 function App() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-green-50">
-      <h1 className="text-4xl font-bold text-brand-dark">AgriConnect</h1>
-      <p className="mt-2 text-gray-600">Farm Fresh Directly From Farmers</p>
-    </div>
+    <Routes>
+      {/* The home page */}
+      <Route path="/" element={<Home />} />
+
+      {/* Auth pages */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+    </Routes>
   );
 }
 
