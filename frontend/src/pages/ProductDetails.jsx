@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+
 import { Calendar, Truck, ArrowLeft, Heart, ShoppingCart, RefreshCw, Leaf, Star, Share2, MapPin, Plus, Minus, HelpCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
@@ -80,6 +80,7 @@ function ProductDetails() {
     <div className="space-y-12">
       {/* Back Button */}
       <button
+        type="button"
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer"
       >
@@ -173,6 +174,7 @@ function ProductDetails() {
             <div className="border-b border-gray-150 dark:border-gray-750 flex gap-4 text-xs font-bold text-gray-400 mb-2">
               {["description", "harvest", "returns"].map((tab) => (
                 <button
+                  type="button"
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`pb-2 border-b-2 uppercase tracking-wider transition-colors cursor-pointer ${
@@ -222,6 +224,7 @@ function ProductDetails() {
                 <span className="text-xs font-bold text-gray-500">Qty:</span>
                 <div className="flex items-center border border-gray-300 dark:border-gray-700 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-900">
                   <button
+                    type="button"
                     onClick={() => quantity > 1 && setQuantity(quantity - 1)}
                     className="p-2 hover:bg-gray-200 dark:hover:bg-gray-800 transition cursor-pointer text-gray-500"
                   >
@@ -231,6 +234,7 @@ function ProductDetails() {
                     {quantity}
                   </span>
                   <button
+                    type="button"
                     onClick={() => product.stock > quantity && setQuantity(quantity + 1)}
                     className="p-2 hover:bg-gray-200 dark:hover:bg-gray-800 transition cursor-pointer text-gray-500"
                   >
@@ -255,6 +259,7 @@ function ProductDetails() {
             {/* Buttons grid */}
             <div className="flex flex-col sm:grid sm:grid-cols-3 gap-2.5">
               <button
+                type="button"
                 onClick={handleAddToCart}
                 disabled={product.stock < 1}
                 className="w-full sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
@@ -264,6 +269,7 @@ function ProductDetails() {
               </button>
 
               <button
+                type="button"
                 onClick={() => toggleWishlist(product)}
                 className="w-full bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-850 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-700 font-semibold py-3.5 rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
               >
@@ -274,7 +280,7 @@ function ProductDetails() {
 
             {/* Share and Help */}
             <div className="flex justify-between items-center text-xs text-gray-400">
-              <button onClick={handleShare} className="flex items-center gap-1 hover:text-emerald-600 transition cursor-pointer">
+              <button type="button" onClick={handleShare} className="flex items-center gap-1 hover:text-emerald-600 transition cursor-pointer">
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share Produce</span>
               </button>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, Sparkles, User, Bot } from "lucide-react";
 
 // Predefined mock answers for college project demo
@@ -32,12 +32,12 @@ function AiChatbot() {
     const userMessage = { sender: "user", text: input };
     setMessages((prev) => [...prev, userMessage]);
 
-    const lowercaseInput = input.toLowerCase();
+    const text = input.toLowerCase();
     let botReplyText = "I'm sorry, I didn't quite get that. Try asking about 'buying crops', 'farmer registration', or 'delivery time'.";
 
     // Simple keyword search
     for (const item of CHAT_RESPONSES) {
-      if (item.keywords.some(keyword => lowercaseInput.includes(keyword))) {
+      if (item.keywords.some(keyword => text.includes(keyword))) {
         botReplyText = item.response;
         break;
       }
@@ -54,7 +54,7 @@ function AiChatbot() {
     <div className="fixed bottom-6 right-6 z-50">
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
@@ -66,7 +66,11 @@ function AiChatbot() {
                 <Sparkles className="w-5 h-5 animate-pulse" />
                 <span className="font-semibold text-sm">AgriBot Crop Assistant</span>
               </div>
-              <button onClick={() => setIsOpen(false)} className="hover:bg-white/20 p-1 rounded-full transition">
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="hover:bg-white/20 p-1 rounded-full transition"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -98,18 +102,20 @@ function AiChatbot() {
                 className="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
               <button
+                type="button"
                 onClick={handleSend}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white p-1.5 rounded-lg transition"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {/* Launcher Button */}
-      <motion.button
+      <m.button
+        type="button"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
@@ -119,7 +125,7 @@ function AiChatbot() {
         <span className="absolute right-full mr-2 hidden group-hover:inline bg-gray-900/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap backdrop-blur-sm">
           Chat with AgriBot
         </span>
-      </motion.button>
+      </m.button>
     </div>
   );
 }

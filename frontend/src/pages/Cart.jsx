@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, Percent, Receipt } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import EmptyState from "../components/EmptyState";
@@ -128,6 +128,7 @@ function Cart() {
                     {/* Quantity adjustment */}
                     <div className="flex items-center border border-gray-300 dark:border-gray-750 rounded-xl bg-gray-50 dark:bg-gray-900 shrink-0">
                       <button
+                        type="button"
                         onClick={() => item.quantity > 1 && updateQuantity(item._id, item.quantity - 1)}
                         className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
                       >
@@ -137,6 +138,7 @@ function Cart() {
                         {item.quantity}
                       </span>
                       <button
+                        type="button"
                         onClick={() => updateQuantity(item._id, item.quantity + 1)}
                         className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
                       >
@@ -151,6 +153,7 @@ function Cart() {
 
                     {/* Delete button */}
                     <button
+                      type="button"
                       onClick={() => removeFromCart(item._id)}
                       className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
                       title="Remove item"
@@ -180,6 +183,7 @@ function Cart() {
                   <span>{discountPercent}% off on produce.</span>
                 </div>
                 <button
+                  type="button"
                   onClick={handleRemoveCoupon}
                   className="font-bold underline hover:text-emerald-900 cursor-pointer"
                 >
@@ -247,6 +251,7 @@ function Cart() {
             </div>
 
             <button
+              type="button"
               onClick={handleCheckout}
               className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-1 text-sm cursor-pointer mt-2"
             >

@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useTheme } from "../context/ThemeContext";
 import { Leaf, ShoppingBag, Heart, Sun, Moon, LogOut, User, LayoutDashboard, Shield, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -50,6 +50,7 @@ function Navbar() {
 
           {/* Theme switcher */}
           <button
+            type="button"
             onClick={toggleTheme}
             className="p-2 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-750 transition-colors duration-250 cursor-pointer"
             title="Toggle theme"
@@ -128,6 +129,7 @@ function Navbar() {
 
               {/* Logout Button */}
               <button
+                type="button"
                 onClick={handleLogout}
                 className="flex items-center gap-1.5 bg-gray-100 hover:bg-rose-100 hover:text-rose-700 dark:bg-gray-800 dark:hover:bg-rose-950 dark:hover:text-rose-300 text-gray-600 dark:text-gray-300 px-3 py-1.5 rounded-xl transition duration-200 cursor-pointer text-xs"
               >
@@ -157,6 +159,7 @@ function Navbar() {
         <div className="flex md:hidden items-center gap-3">
           {/* Theme switcher */}
           <button
+            type="button"
             onClick={toggleTheme}
             className="p-2 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-750 transition-colors duration-250 cursor-pointer"
             title="Toggle theme"
@@ -184,6 +187,7 @@ function Navbar() {
 
           {/* Hamburger button */}
           <button
+            type="button"
             onClick={toggleMenu}
             className="p-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-750 rounded-xl transition duration-200 cursor-pointer"
             aria-label="Toggle menu"
@@ -196,7 +200,7 @@ function Navbar() {
       {/* Mobile Menu Dropdown Panel */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -264,6 +268,7 @@ function Navbar() {
                   </Link>
 
                   <button
+                    type="button"
                     onClick={handleLogout}
                     className="w-full flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/20 dark:hover:bg-rose-900/30 dark:text-rose-300 py-2.5 rounded-xl transition duration-200 cursor-pointer text-xs font-bold mt-2"
                   >
@@ -290,7 +295,7 @@ function Navbar() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </nav>

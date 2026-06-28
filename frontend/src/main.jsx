@@ -5,6 +5,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
@@ -19,8 +20,10 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <App />
-              <Toaster position="top-center" />
+              <LazyMotion features={domAnimation}>
+                <App />
+                <Toaster position="top-center" />
+              </LazyMotion>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

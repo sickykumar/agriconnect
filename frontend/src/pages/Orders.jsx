@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { ShoppingBag, ArrowRight, ShieldCheck, MapPin, Receipt, Trash, Calendar, Info, RefreshCw, Award } from "lucide-react";
 import api from "../api/axios";
 import Loader from "../components/Loader";
@@ -158,6 +158,7 @@ function Orders() {
           My Crop Bookings
         </h1>
         <button
+          type="button"
           onClick={loadOrders}
           className="p-2 hover:bg-emerald-50 dark:hover:bg-gray-800 text-emerald-600 dark:text-emerald-400 rounded-xl transition cursor-pointer flex items-center gap-1.5 text-xs font-bold bg-white dark:bg-gray-900 shadow-sm border border-gray-100 dark:border-gray-800"
           title="Refresh booking status"
@@ -175,7 +176,7 @@ function Orders() {
           const canCancel = order.status === "pending" || order.status === "accepted" || order.status === "packed";
 
           return (
-            <motion.div
+            <m.div
               key={order._id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
@@ -319,6 +320,7 @@ function Orders() {
               {canCancel && (
                 <div className="flex justify-end pt-2">
                   <button
+                    type="button"
                     onClick={() => handleCancelOrder(order._id)}
                     className="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition border border-rose-100"
                   >
@@ -327,7 +329,7 @@ function Orders() {
                   </button>
                 </div>
               )}
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
@@ -336,7 +338,7 @@ function Orders() {
       <AnimatePresence>
         {cancellingOrderId && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -403,7 +405,7 @@ function Orders() {
                   </button>
                 </div>
               </form>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

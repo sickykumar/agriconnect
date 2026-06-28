@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { User, Lock, Wallet, Share2, Award, Plus, CheckCircle, RefreshCw, Phone } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
@@ -229,13 +229,13 @@ function Profile() {
             </div>
 
             {avatarDragActive && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="absolute inset-0 bg-emerald-600/60 flex items-center justify-center border border-amber-300"
               >
                 <span className="text-xs font-black text-amber-250 animate-pulse">Drop!</span>
-              </motion.div>
+              </m.div>
             )}
           </div>
           <div className="space-y-1">
@@ -254,6 +254,7 @@ function Profile() {
           </span>
           <h2 className="text-2xl font-black">₹{profile?.walletBalance || 0}</h2>
           <button
+            type="button"
             onClick={() => setShowWalletModal(true)}
             className="mt-1 text-[11px] font-bold bg-white text-emerald-700 hover:bg-emerald-50 px-3 py-1 rounded-lg cursor-pointer transition flex items-center gap-1 mx-auto"
           >
@@ -273,6 +274,7 @@ function Profile() {
           const Icon = tab.icon;
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 border-b-2 flex items-center gap-1.5 cursor-pointer transition ${
@@ -419,6 +421,7 @@ function Profile() {
                     className="flex-1 bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-500 cursor-not-allowed"
                   />
                   <button
+                    type="button"
                     onClick={handleShareReferral}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition shadow-md shadow-emerald-500/10"
                   >
@@ -448,7 +451,7 @@ function Profile() {
       <AnimatePresence>
         {showWalletModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -459,7 +462,7 @@ function Profile() {
                   <Wallet className="w-5 h-5 text-emerald-600" />
                   Top Up Wallet Funds
                 </h3>
-                <button onClick={() => setShowWalletModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+                <button type="button" onClick={() => setShowWalletModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
               </div>
 
               <form onSubmit={handleTopUp} className="space-y-4">
@@ -489,7 +492,7 @@ function Profile() {
                   {toppingUp ? "Authorizing transaction..." : "Authorize Mock Deposit"}
                 </button>
               </form>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

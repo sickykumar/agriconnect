@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Plus, Trash2, Sprout, ShoppingBag, Landmark, TrendingUp, Settings, FileText, CheckCircle, Clock, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
@@ -299,6 +299,7 @@ function FarmerDashboard() {
           <span className="text-[10px] uppercase font-bold text-emerald-100 tracking-wider">Wallet Balance</span>
           <h2 className="text-2xl font-black">₹{user?.walletBalance || 0}</h2>
           <button
+            type="button"
             onClick={() => setShowWithdrawModal(true)}
             className="mt-1 text-[11px] font-bold bg-white text-emerald-700 hover:bg-emerald-50 px-3 py-1 rounded-lg cursor-pointer transition"
           >
@@ -318,6 +319,7 @@ function FarmerDashboard() {
           const Icon = tab.icon;
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 border-b-2 flex items-center gap-1.5 cursor-pointer transition ${
@@ -461,6 +463,7 @@ function FarmerDashboard() {
               {/* Add Crop Button */}
               {user?.isApproved ? (
                 <button
+                  type="button"
                   onClick={() => setShowAddModal(true)}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition shadow-md shadow-emerald-500/10"
                 >
@@ -492,6 +495,7 @@ function FarmerDashboard() {
                       </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => handleDeleteProduct(p._id)}
                       className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
                     >
@@ -670,7 +674,7 @@ function FarmerDashboard() {
       <AnimatePresence>
         {showAddModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -681,7 +685,7 @@ function FarmerDashboard() {
                   <Sprout className="w-5 h-5 text-emerald-600" />
                   List a Harvest (Add Crop)
                 </h3>
-                <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+                <button type="button" onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
               </div>
 
               <form onSubmit={handleAddProduct} className="space-y-4 text-xs text-gray-650">
@@ -853,13 +857,13 @@ function FarmerDashboard() {
                     )}
 
                     {dragActive && (
-                      <motion.div
+                      <m.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         className="absolute inset-0 bg-emerald-600/10 flex items-center justify-center rounded-2xl border border-emerald-500"
                       >
                         <span className="text-xs font-black text-emerald-600 animate-pulse">Drop Food Images!</span>
-                      </motion.div>
+                      </m.div>
                     )}
                   </div>
 
@@ -904,7 +908,7 @@ function FarmerDashboard() {
                   {saving ? "Publishing listing..." : "Publish Crop Listing"}
                 </button>
               </form>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>
@@ -913,7 +917,7 @@ function FarmerDashboard() {
       <AnimatePresence>
         {showWithdrawModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -924,7 +928,7 @@ function FarmerDashboard() {
                   <Landmark className="w-5 h-5 text-emerald-600" />
                   Request Cash Out
                 </h3>
-                <button onClick={() => setShowWithdrawModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+                <button type="button" onClick={() => setShowWithdrawModal(false)} className="text-gray-400 hover:text-gray-600">✕</button>
               </div>
 
               <form onSubmit={handleWithdrawSubmit} className="space-y-4">
@@ -968,7 +972,7 @@ function FarmerDashboard() {
                   </>
                 )}
               </form>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Heart, MapPin, Leaf } from "lucide-react";
 import { useWishlist } from "../context/WishlistContext";
 
@@ -25,7 +25,7 @@ function ProductCard({ product }) {
     : product.price;
 
   return (
-    <motion.div
+    <m.div
       whileHover={{ y: -6 }}
       transition={{ duration: 0.2 }}
       className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-3xl shadow-lg border border-gray-150/40 dark:border-gray-700/40 overflow-hidden hover:shadow-xl transition-shadow relative group flex flex-col h-full"
@@ -56,6 +56,7 @@ function ProductCard({ product }) {
 
       {/* Wishlist Button */}
       <button
+        type="button"
         onClick={handleHeartClick}
         className="absolute top-[148px] right-4 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 p-2 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 hover:text-rose-500 dark:hover:text-rose-450 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer z-10"
         title={saved ? "Remove from wishlist" : "Add to wishlist"}
@@ -127,7 +128,7 @@ function ProductCard({ product }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

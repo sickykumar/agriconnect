@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Leaf, Phone, Mail, MapPin, X } from "lucide-react";
 
 const triggerChat = () => {
@@ -73,6 +73,7 @@ function Footer() {
             </li>
             <li>
               <button
+                type="button"
                 onClick={() => setShowTermsModal(true)}
                 className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block text-left w-full cursor-pointer"
               >
@@ -81,6 +82,7 @@ function Footer() {
             </li>
             <li>
               <button
+                type="button"
                 onClick={triggerChat}
                 className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block text-left w-full cursor-pointer font-bold animate-pulse"
               >
@@ -131,13 +133,14 @@ function Footer() {
       <AnimatePresence>
         {showTermsModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 rounded-3xl p-6 w-full max-w-lg shadow-2xl relative border border-gray-100 dark:border-gray-800 max-h-[80vh] overflow-y-auto"
+              className="bg-white dark:bg-gray-900 rounded-3xl p-6 w-full max-w-lg shadow-2xl relative border border-gray-150/40 dark:border-gray-700/40 max-h-[80vh] overflow-y-auto"
             >
               <button
+                type="button"
                 onClick={() => setShowTermsModal(false)}
                 className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 cursor-pointer"
               >
@@ -163,7 +166,7 @@ function Footer() {
                   <p>We respect customer privacy. Address details (e.g. Bandel, Hooghly, West Bengal) are used solely for shipment routing and delivery scheduling. Payment tokens are safely processed by Stripe, and transaction secrets are kept confidential.</p>
                 </section>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

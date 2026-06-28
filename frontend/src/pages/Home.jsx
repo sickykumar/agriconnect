@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Sparkles, Filter, Leaf, ArrowRight, ShieldCheck, HeartHandshake, Truck, HelpCircle, Mail, MapPin } from "lucide-react";
 import api from "../api/axios";
@@ -106,7 +106,7 @@ function Home() {
   return (
     <div className="space-y-12">
       {/* 1. ANIMATED HERO SECTION */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -149,7 +149,7 @@ function Home() {
             </Link>
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* 2. CATEGORY QUICK SLIDER CARDS */}
       <div>
@@ -160,6 +160,7 @@ function Home() {
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           {/* All category trigger */}
           <button
+            type="button"
             onClick={() => handleCategorySelect("")}
             className={`p-4 rounded-3xl border text-center transition-all cursor-pointer ${selectedCategory === ""
               ? "bg-emerald-600 border-emerald-600 text-white shadow-lg shadow-emerald-500/20"
@@ -172,6 +173,7 @@ function Home() {
 
           {categories.map((c) => (
             <button
+              type="button"
               key={c._id}
               onClick={() => handleCategorySelect(c._id)}
               className={`p-4 rounded-3xl border text-center transition-all cursor-pointer truncate ${selectedCategory === c._id
@@ -318,6 +320,7 @@ function Home() {
           ].map((faq, i) => (
             <div key={i} className="bg-white dark:bg-gray-800 border border-gray-150/40 dark:border-gray-700/40 rounded-2xl overflow-hidden transition">
               <button
+                type="button"
                 onClick={() => toggleFaq(i)}
                 className="w-full text-left p-4 font-bold text-sm text-gray-700 dark:text-gray-200 flex justify-between items-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-750"
               >

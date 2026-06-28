@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Shield, Users, ShoppingBag, FolderHeart, Check, X, ShieldCheck, Mail, ShieldAlert, Award, Landmark } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
@@ -214,6 +214,7 @@ function AdminDashboard() {
           const Icon = tab.icon;
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 border-b-2 flex items-center gap-1.5 cursor-pointer transition ${
@@ -288,6 +289,7 @@ function AdminDashboard() {
                     {/* Action buttons */}
                     <div className="flex gap-2">
                       <button
+                        type="button"
                         onClick={() => handleVerifyFarmer(farmer._id, true)}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition shadow-md shadow-emerald-500/10"
                       >
@@ -296,6 +298,7 @@ function AdminDashboard() {
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           if (window.confirm("Are you sure you want to reject this registration?")) {
                             handleVerifyFarmer(farmer._id, false);
@@ -432,6 +435,7 @@ function AdminDashboard() {
                 >
                   <span className="font-bold">{c.name}</span>
                   <button
+                    type="button"
                     onClick={() => handleDeleteCategory(c._id)}
                     className="text-rose-500 hover:text-rose-700 text-sm font-bold w-4 h-4 flex items-center justify-center cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-full"
                   >
@@ -517,6 +521,7 @@ function AdminDashboard() {
                   <span className="text-2xl font-black">₹{user?.walletBalance || 0}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setBankAccount(user?.bankAccount || "");
                     setShowWithdrawModal(true);
@@ -609,6 +614,7 @@ function AdminDashboard() {
                               <td className="py-3 text-right">
                                 <div className="inline-flex gap-2">
                                   <button
+                                    type="button"
                                     onClick={() => handleProcessWithdrawal(w._id, "approved")}
                                     disabled={processingWithdrawalId !== null}
                                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition-all text-[10px] cursor-pointer disabled:opacity-50"
@@ -617,6 +623,7 @@ function AdminDashboard() {
                                     <span>Approve</span>
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={() => handleProcessWithdrawal(w._id, "rejected")}
                                     disabled={processingWithdrawalId !== null}
                                     className="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition-all text-[10px] cursor-pointer disabled:opacity-50"
@@ -693,11 +700,11 @@ function AdminDashboard() {
       <AnimatePresence>
         {showWithdrawModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
+            <m.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-800 space-y-4"
+              className="bg-white dark:bg-gray-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-150/40 dark:border-gray-800 space-y-4"
             >
               <h3 className="text-lg font-black text-gray-850 dark:text-gray-100">Withdraw Admin Earnings</h3>
               <p className="text-xs text-gray-450 dark:text-gray-400">
@@ -764,7 +771,7 @@ function AdminDashboard() {
                   </button>
                 </div>
               </form>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>
