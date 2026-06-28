@@ -1,43 +1,61 @@
 // src/pages/Home.jsx
-// A simple home page for now. We will fill it with products later.
+// The home page. It shows a hero section and a list of products
+// loaded from the backend.
 
-import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+import ProductCard from "../components/ProductCard";
+import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
 
 function Home() {
-  const { user, logout } = useAuth();
+  // products = the list from the backend
+  // loading  = true while we are fetching
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load the products once when the page opens
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        const res = await api.get("/products");
+        setProducts(res.data);
+      } catch (error) {
+        // If it fails we just show an empty list
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProducts();
+  }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-green-50 px-4 text-center">
-      <h1 className="text-4xl font-bold text-brand-dark">AgriConnect</h1>
-      <p className="mt-2 text-gray-600">Farm Fresh Directly From Farmers</p>
+    <div>
+      {/* Hero section */}
+      <div className="bg-white rounded-3xl shadow-md p-10 text-center mb-8">
+        <h1 className="text-3xl sm:text-4xl font-bold text-brand-dark">
+          Farm Fresh Directly From Farmers
+        </h1>
+        <p className="mt-3 text-gray-600">
+          Buy fresh vegetables, fruits, and organic products at fair prices.
+        </p>
+      </div>
 
-      {user ? (
-        // If logged in, show a greeting and a logout button
-        <div className="mt-6">
-          <p className="text-gray-700">Welcome, {user.name}!</p>
-          <button
-            onClick={logout}
-            className="mt-3 bg-brand text-white px-5 py-2 rounded-lg hover:bg-brand-dark transition"
-          >
-            Logout
-          </button>
-        </div>
+      {/* Product list */}
+      <h2 className="text-xl font-semibold text-gray-800 mb-4">
+        Fresh Products
+      </h2>
+
+      {loading ? (
+        <Loader />
+      ) : products.length === 0 ? (
+        <EmptyState message="No products available yet. Check back soon!" />
       ) : (
-        // If not logged in, show login and register links
-        <div className="mt-6 flex gap-4">
-          <Link
-            to="/login"
-            className="bg-brand text-white px-5 py-2 rounded-lg hover:bg-brand-dark transition"
-          >
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="bg-white text-brand-dark border border-brand px-5 py-2 rounded-lg hover:bg-green-100 transition"
-          >
-            Register
-          </Link>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {products.map((product) => (
+            <ProductCard key={product._id} product={product} />
+          ))}
         </div>
       )}
     </div>
