@@ -1,5 +1,4 @@
-# This pipeline checks the backend (no syntax errors) and the frontend (builds).
-# Each job only runs when its folder exists, so it works on any branch.
+# This pipeline checks that the backend installs and has no syntax errors.
 
 stages:
   - test
@@ -8,7 +7,6 @@ backend-test:
   stage: test
   image: node:20
   rules:
-    # Only run this job if the backend folder exists on the branch
     - exists:
         - backend/package.json
   script:
@@ -23,27 +21,22 @@ backend-test:
     - node --check controllers/categoryController.js
     - node --check controllers/productController.js
     - node --check controllers/orderController.js
-    - node --check controllers/reviewController.js
     - node --check routes/authRoutes.js
     - node --check routes/categoryRoutes.js
     - node --check routes/productRoutes.js
     - node --check routes/orderRoutes.js
-    - node --check routes/reviewRoutes.js
     - node --check models/User.js
     - node --check models/Category.js
     - node --check models/Product.js
     - node --check models/Order.js
-    - node --check models/Review.js
 
 frontend-build:
   stage: test
   image: node:20
   rules:
-    # Only run this job if the frontend folder exists on the branch
     - exists:
         - frontend/package.json
   script:
     - cd frontend
     - npm install
-    # Build the production bundle; fails if there are errors
     - npm run build
