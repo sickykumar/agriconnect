@@ -1,23 +1,23 @@
-      {/* Farmer dashboard - only for farmers */}
+      {/* My Orders page - only for logged-in users */}
       <Route
-        path="/farmer"
+        path="/orders"
         element={
-          <RoleRoute roles={["farmer"]}>
+          <ProtectedRoute>
             <Layout>
-              <FarmerDashboard />
+              <Orders />
             </Layout>
-          </RoleRoute>
+          </ProtectedRoute>
         }
       />
 
-      {/* Admin dashboard - only for admins */}
+      {/* Profile page - only for logged-in users */}
       <Route
-        path="/admin"
+        path="/profile"
         element={
-          <RoleRoute roles={["admin"]}>
+          <ProtectedRoute>
             <Layout>
-              <AdminDashboard />
+              <Profile />
             </Layout>
-          </RoleRoute>
+          </ProtectedRoute>
         }
       />
