@@ -3,11 +3,13 @@
 
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
 
 function App() {
   return (
@@ -39,6 +41,18 @@ function App() {
           <Layout>
             <Cart />
           </Layout>
+        }
+      />
+
+      {/* Checkout page - only for logged-in users */}
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Checkout />
+            </Layout>
+          </ProtectedRoute>
         }
       />
 
