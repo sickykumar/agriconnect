@@ -46,7 +46,12 @@ async function getProductById(req, res) {
 // The logged-in farmer becomes the owner of the product.
 async function createProduct(req, res) {
   try {
-    const { name, description, category, price, discount, stock, unit, images, isOrganic, location } = req.body;
+    // Check if farmer is approved by admin before letting them add products
+    if (req.user.role === "farmer" && !req.user.isApproved) {
+      return res.status(403).json({ message: "Your farmer profile is pending admin approval. You cannot list products yet." });
+    }
+
+    const { name, description, category, price, discount, stock, unit, images, isOrganic, location, harvestDate, weight, deliveryTime, returnPolicy } = req.body;
 
     if (!name || !category || price === undefined) {
       return res.status(400).json({ message: "Name, category and price are required" });
@@ -63,6 +68,10 @@ async function createProduct(req, res) {
       images,
       isOrganic,
       location,
+      harvestDate,
+      weight,
+      deliveryTime,
+      returnPolicy,
       farmer: req.user._id, // the logged-in user owns this product
     });
 
@@ -87,7 +96,7 @@ async function updateProduct(req, res) {
     }
 
     // Update only the fields that were sent
-    const fields = ["name", "description", "category", "price", "discount", "stock", "unit", "images", "isOrganic", "location"];
+    const fields = ["name", "description", "category", "price", "discount", "stock", "unit", "images", "isOrganic", "location", "harvestDate", "weight", "deliveryTime", "returnPolicy"];
     fields.forEach((field) => {
       if (req.body[field] !== undefined) {
         product[field] = req.body[field];

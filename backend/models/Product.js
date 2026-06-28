@@ -51,6 +51,30 @@ const productSchema = new mongoose.Schema(
     location: {
       type: String, // where the product comes from
     },
+    harvestDate: {
+      type: Date,
+      default: Date.now,
+    },
+    weight: {
+      type: Number,
+      default: 1, // weight/quantity numeric value
+    },
+    deliveryTime: {
+      type: String,
+      default: "2-4 Days",
+    },
+    returnPolicy: {
+      type: String,
+      default: "Easy 7-day return on unopened packages. No returns for perishables.",
+    },
+    averageRating: {
+      type: Number,
+      default: 4.0,
+    },
+    numReviews: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,

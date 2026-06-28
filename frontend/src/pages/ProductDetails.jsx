@@ -1,14 +1,13 @@
-// src/pages/ProductDetails.jsx
-// Shows the full details of one product, lets the user add it to the cart
-// or wishlist, and shows reviews.
-
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Calendar, Truck, ArrowLeft, Heart, ShoppingCart, RefreshCw, Leaf, Star, Share2, MapPin, Plus, Minus, HelpCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import Reviews from "../components/Reviews";
+import ProductCard from "../components/ProductCard";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
@@ -19,105 +18,289 @@ function ProductDetails() {
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState("description"); // description, harvest, returns
 
   useEffect(() => {
-    async function loadProduct() {
+    async function loadProductAndRelated() {
+      setLoading(true);
       try {
+        // 1. Fetch current product
         const res = await api.get(`/products/${id}`);
         setProduct(res.data);
+
+        // 2. Fetch potential related products of same category
+        if (res.data?.category?._id) {
+          const relatedRes = await api.get(`/products?category=${res.data.category._id}`);
+          // exclude current product
+          const filtered = relatedRes.data.filter(p => p._id !== res.data._id);
+          setRelatedProducts(filtered.slice(0, 4));
+        }
       } catch (error) {
         setProduct(null);
       } finally {
         setLoading(false);
       }
     }
-    loadProduct();
+    loadProductAndRelated();
   }, [id]);
 
   function handleAddToCart() {
+    if (!product || product.stock < 1) {
+      toast.error("Item is out of stock!");
+      return;
+    }
     addToCart(product, quantity);
-    toast.success("Added to cart");
+    toast.success(`${quantity} ${product.unit}(s) added to cart!`);
+  }
+
+  function handleShare() {
+    navigator.clipboard.writeText(window.location.href);
+    toast.success("Product URL copied to clipboard!");
   }
 
   if (loading) return <Loader />;
-  if (!product) return <EmptyState message="Product not found." />;
+  if (!product) return <EmptyState message="The crop details could not be found." />;
 
   const image =
     product.images && product.images.length > 0
       ? product.images[0]
-      : "https://via.placeholder.com/500x350?text=No+Image";
+      : "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=60";
+
+  const hasDiscount = product.discount > 0;
+  const finalPrice = hasDiscount 
+    ? (product.price - (product.price * product.discount) / 100).toFixed(0) 
+    : product.price;
 
   return (
-    <div>
-      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-md p-6 grid md:grid-cols-2 gap-8">
-        <img src={image} alt={product.name} className="w-full h-72 object-cover rounded-2xl" />
+    <div className="space-y-12">
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>Back to Produce</span>
+      </button>
 
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{product.name}</h1>
-
-          {product.farmer && (
-            <p className="text-sm text-gray-500 mt-1">By {product.farmer.name}</p>
-          )}
-          {product.location && (
-            <p className="text-sm text-gray-500">From {product.location}</p>
-          )}
-
-          <p className="text-gray-600 dark:text-gray-300 mt-4">{product.description}</p>
-
-          <p className="text-2xl font-bold text-brand-dark dark:text-brand-light mt-4">
-            ₹{product.price} / {product.unit}
-          </p>
-
-          {product.discount > 0 && (
-            <span className="inline-block mt-2 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
-              {product.discount}% off
-            </span>
-          )}
-
-          <p className="text-sm text-gray-500 mt-1">In stock: {product.stock}</p>
+      {/* Main product row */}
+      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-xl border border-gray-150/40 dark:border-gray-700/40 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12">
+        {/* Left Side: Product Image & Badges */}
+        <div className="relative group overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-750">
+          <img
+            src={image}
+            alt={product.name}
+            className="w-full h-80 sm:h-96 object-cover group-hover:scale-[1.02] transition-transform duration-300"
+          />
 
           {product.isOrganic && (
-            <span className="inline-block mt-2 ml-2 text-xs bg-green-100 text-brand-dark px-2 py-0.5 rounded-full">
-              Organic
+            <span className="absolute top-4 left-4 bg-emerald-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md">
+              <Leaf className="w-3.5 h-3.5" />
+              <span>Organic Certified</span>
             </span>
           )}
 
-          <div className="flex items-center gap-3 mt-6">
-            <label className="text-sm text-gray-700 dark:text-gray-300">Quantity</label>
-            <input
-              type="number"
-              min="1"
-              value={quantity}
-              onChange={(e) => setQuantity(Number(e.target.value))}
-              className="w-20 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg px-2 py-1"
-            />
+          {hasDiscount && (
+            <span className="absolute top-4 right-4 bg-rose-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-md">
+              SAVE {product.discount}%
+            </span>
+          )}
+        </div>
+
+        {/* Right Side: details and CTA */}
+        <div className="space-y-6 flex flex-col justify-between">
+          <div className="space-y-3">
+            {/* Category / Location row */}
+            <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider">
+              <span>{product.category?.name || "Market Produce"}</span>
+              <span>•</span>
+              <span className="flex items-center gap-0.5">
+                <MapPin className="w-3.5 h-3.5 text-emerald-500" />
+                {product.location || "Local Farm"}
+              </span>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-3xl font-black text-gray-800 dark:text-gray-100 tracking-tight leading-tight">
+              {product.name}
+            </h1>
+
+            {/* Farmer details */}
+            {product.farmer && (
+              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-900/50 p-2.5 rounded-2xl border border-gray-100 dark:border-gray-850">
+                <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                  👨‍🌾
+                </span>
+                <div>
+                  <span className="block text-xs text-gray-400 font-semibold uppercase tracking-wider">Cultivated By</span>
+                  <span className="font-extrabold text-xs">{product.farmer.name}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Rating overview */}
+            <div className="flex items-center gap-2 text-xs font-bold text-gray-500 dark:text-gray-400">
+              <div className="flex items-center text-amber-400">
+                <Star className="w-4 h-4 fill-amber-400" />
+                <span className="ml-1 text-sm text-gray-700 dark:text-gray-200">{product.averageRating || 4.2}</span>
+              </div>
+              <span>•</span>
+              <span className="underline cursor-pointer hover:text-emerald-500">
+                {product.numReviews || 15} reviews
+              </span>
+            </div>
+
+            {/* Price section */}
+            <div className="py-2 flex items-baseline gap-2">
+              <span className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
+                ₹{finalPrice}
+              </span>
+              {hasDiscount && (
+                <span className="text-sm text-gray-400 line-through">
+                  ₹{product.price}
+                </span>
+              )}
+              <span className="text-xs text-gray-400 font-bold ml-1">
+                per {product.unit || "kg"}
+              </span>
+            </div>
+
+            {/* Tabbed Info Pane */}
+            <div className="border-b border-gray-150 dark:border-gray-750 flex gap-4 text-xs font-bold text-gray-400 mb-2">
+              {["description", "harvest", "returns"].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`pb-2 border-b-2 uppercase tracking-wider transition-colors cursor-pointer ${
+                    activeTab === tab
+                      ? "border-emerald-600 text-emerald-600"
+                      : "border-transparent hover:text-gray-600 dark:hover:text-gray-250"
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab Content */}
+            <div className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed min-h-[60px]">
+              {activeTab === "description" && (
+                <p>{product.description || "No crop description provided."}</p>
+              )}
+              {activeTab === "harvest" && (
+                <div className="space-y-1.5">
+                  <p className="flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-emerald-600" />
+                    <span>Harvest Date: <span className="font-semibold text-gray-700 dark:text-gray-200">{new Date(product.harvestDate).toLocaleDateString()}</span></span>
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Truck className="w-4 h-4 text-emerald-600" />
+                    <span>Estimated Shipping: <span className="font-semibold text-gray-700 dark:text-gray-200">{product.deliveryTime || "2-3 Days"}</span></span>
+                  </p>
+                </div>
+              )}
+              {activeTab === "returns" && (
+                <div className="space-y-1.5">
+                  <p className="flex items-center gap-1.5">
+                    <RefreshCw className="w-4 h-4 text-emerald-600" />
+                    <span>Policy: {product.returnPolicy || "Perishable food. No returns allowed."}</span>
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 mt-6">
-            <button
-              onClick={handleAddToCart}
-              className="bg-brand text-white px-6 py-2 rounded-lg hover:bg-brand-dark transition"
-            >
-              Add to Cart
-            </button>
-            <button
-              onClick={() => navigate("/cart")}
-              className="bg-white text-brand-dark border border-brand px-6 py-2 rounded-lg hover:bg-green-100 transition"
-            >
-              Go to Cart
-            </button>
-            <button
-              onClick={() => toggleWishlist(product)}
-              className="border border-gray-300 dark:border-gray-600 px-6 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition text-gray-700 dark:text-gray-200"
-            >
-              {isInWishlist(product._id) ? "\u2764\uFE0F Saved" : "\uD83E\uDD0D Wishlist"}
-            </button>
+          {/* Action Row */}
+          <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-750">
+            {/* Quantity Controller & Stock */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-gray-500">Qty:</span>
+                <div className="flex items-center border border-gray-300 dark:border-gray-700 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-900">
+                  <button
+                    onClick={() => quantity > 1 && setQuantity(quantity - 1)}
+                    className="p-2 hover:bg-gray-200 dark:hover:bg-gray-800 transition cursor-pointer text-gray-500"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-3 py-1 text-sm font-bold text-gray-700 dark:text-gray-200">
+                    {quantity}
+                  </span>
+                  <button
+                    onClick={() => product.stock > quantity && setQuantity(quantity + 1)}
+                    className="p-2 hover:bg-gray-200 dark:hover:bg-gray-800 transition cursor-pointer text-gray-500"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="text-right">
+                {product.stock > 0 ? (
+                  <span className="text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 py-1 rounded-full font-bold">
+                    In Stock ({product.stock} left)
+                  </span>
+                ) : (
+                  <span className="text-xs text-rose-500 bg-rose-50 dark:bg-rose-950/20 px-2.5 py-1 rounded-full font-bold">
+                    Out of Stock
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Buttons grid */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                onClick={handleAddToCart}
+                disabled={product.stock < 1}
+                className="col-span-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold py-3 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>Add to Cart</span>
+              </button>
+
+              <button
+                onClick={() => toggleWishlist(product)}
+                className="bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-850 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-700 font-semibold py-3 rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1 text-xs cursor-pointer"
+              >
+                <Heart className={`w-4 h-4 ${isInWishlist(product._id) ? "fill-rose-500 text-rose-500" : ""}`} />
+                <span>{isInWishlist(product._id) ? "Saved" : "Save"}</span>
+              </button>
+            </div>
+
+            {/* Share and Help */}
+            <div className="flex justify-between items-center text-xs text-gray-400">
+              <button onClick={handleShare} className="flex items-center gap-1 hover:text-emerald-600 transition cursor-pointer">
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share Produce</span>
+              </button>
+              <span className="flex items-center gap-1">
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Fair Trade Verified</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* Related Products Section */}
+      {relatedProducts.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-lg font-black text-gray-800 dark:text-gray-150 flex items-center gap-2">
+            <span className="w-2 h-5 bg-emerald-600 rounded-full"></span>
+            Related Fresh Produce
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {relatedProducts.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Reviews Tab */}
       <Reviews productId={product._id} />
     </div>
   );

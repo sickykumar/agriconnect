@@ -42,7 +42,7 @@ const orderSchema = new mongoose.Schema(
     // How the customer pays
     paymentMethod: {
       type: String,
-      enum: ["cod", "online"],
+      enum: ["cod", "online", "wallet"],
       default: "cod",
     },
     // The current stage of the order
@@ -59,6 +59,18 @@ const orderSchema = new mongoose.Schema(
         "returned",
       ],
       default: "pending",
+    },
+    cashbackCredited: {
+      type: Boolean,
+      default: false,
+    },
+    cancelReason: {
+      type: String,
+      default: "",
+    },
+    isPaid: {
+      type: Boolean,
+      default: false,
     },
   },
   {

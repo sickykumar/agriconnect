@@ -34,6 +34,42 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Farmer specific details
+    farmName: {
+      type: String,
+      default: "",
+    },
+    farmAddress: {
+      type: String,
+      default: "",
+    },
+    aadhaarNumber: {
+      type: String,
+      default: "",
+    },
+    panNumber: {
+      type: String,
+      default: "",
+    },
+    bankAccount: {
+      type: String,
+      default: "",
+    },
+    walletBalance: {
+      type: Number,
+      default: 0,
+    },
+    profileImage: {
+      type: String,
+      default: "",
+    },
+    isTempPassword: {
+      type: Boolean,
+      default: false,
+    },
+    tempPasswordExpires: {
+      type: Date,
+    },
   },
   {
     timestamps: true, // adds createdAt and updatedAt automatically

@@ -1,101 +1,101 @@
-# AgriConnect Backend
+# AgriConnect - Express API Backend 🟢
 
-Backend API for AgriConnect - Farm Fresh Directly From Farmers.
+This is the backend REST API for **AgriConnect**, built using Node.js, Express.js, and MongoDB. It implements JWT role-based checks, handles order creation calculations, coordinates status updates, and stores cultivator KYC information.
 
-## Tech Stack
+---
 
-- Node.js + Express.js
-- MongoDB + Mongoose
-- JWT for authentication
-- bcryptjs for password hashing
+## 🛠️ Tech Stack & Middleware
 
-## Getting Started
+- **Runtime**: Node.js + Express.js.
+- **Database**: MongoDB + Mongoose Object Modeler.
+- **Security**: JWT-based stateless authentication, Bcrypt password hashing.
+- **File Handling**: Multer upload config.
 
-1. Go into the backend folder:
+---
 
+## 📁 Source Folder Structure
+
+```text
+backend/
+├── config/        # Mongoose MongoDB connection initializer
+├── controllers/   # Request-response logic handlers:
+│   ├── authController.js    # Signups, logins, profile updates, verifications, and wallet topups
+│   ├── productController.js # Crop listings (restricts additions to approved farmers only)
+│   ├── orderController.js   # Customer checkout, farmer crop orders listing, and status updates
+│   └── categoryController.js# Admin category taxonomy additions
+├── models/        # Mongoose Schemas defining database collections:
+│   ├── User.js              # Carries role definitions and farmer profile KYC properties
+│   ├── Product.js           # Carries detailed crop specifications (harvest date, returns, weights)
+│   ├── Order.js             # Carries item details, delivery location, and tracking stage flags
+│   └── Category.js          # Carries crop listing category tags
+├── middleware/    # Auth routers protecting endpoints via JWT signatures
+├── routes/        # Router files linking URLs to controllers
+└── seed.js        # High-fidelity DB seeding script with mock profiles and items
+```
+
+---
+
+## 🔌 API Endpoints Reference
+
+### 🔐 Authentication (`/api/auth`)
+- `POST /register` - Create a Customer or Farmer account.
+- `POST /login` - Sign in and receive JWT token + profile details.
+- `GET /me` - Retrieve current logged-in user profile details (includes verification, KYC details, and wallet balance).
+- `PUT /update-profile` - Update dynamic fields (mobile, farm address, KYC documents, bank details).
+- `POST /wallet-topup` - Add mock funds directly to wallet balance (Customer/Farmer).
+- `GET /users` - List all registered accounts (Admin only).
+- `PUT /verify-farmer/:id` - Approve or revoke cultivator listing privileges (Admin only).
+
+### 🏷️ Categories (`/api/categories`)
+- `GET /` - List all catalog categories (Public).
+- `POST /` - Add a crop category (Admin only).
+- `DELETE /:id` - Remove a crop category (Admin only).
+
+### 🌾 Products / Crop Listings (`/api/products`)
+- `GET /` - Search crops (Public, support filters like `?category=<id>`).
+- `GET /:id` - Retrieve specific crop details + related items (Public).
+- `POST /` - Add a crop listing (Restricted to Approved Farmers/Admins).
+- `PUT /:id` - Edit crop parameters (Restricted to Listing Owner/Admins).
+- `DELETE /:id` - Remove crop listing (Restricted to Listing Owner/Admins).
+
+### 📦 Bookings & Orders (`/api/orders`)
+- `POST /` - Place crop booking (Customer only, validates stock limits).
+- `GET /my` - List customer's booking logs (Customer only).
+- `GET /farmer` - List bookings containing crops belonging to the farmer (Farmer/Admin only).
+- `GET /:id` - Inspect single booking details (Customer Owner/Admin only).
+- `PUT /:id/status` - Transition tracking stage (Admin, Farmer, or Customer cancellation if pending).
+
+---
+
+## 🚀 Dev Setup Instructions
+
+1. **Navigate to the backend folder**:
    ```bash
    cd backend
    ```
 
-2. Install the packages:
-
+2. **Install dependencies**:
    ```bash
    npm install
    ```
 
-3. Create your environment file by copying the example:
-
-   ```bash
-   cp .env.example .env
+3. **Configure environment parameters**:
+   Verify that a `.env` file exists with database coordinates:
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb+srv://...  # MongoDB connection string
+   JWT_SECRET=this_is_a_long_random_string
    ```
 
-   Then open `.env` and fill in your values (MongoDB URL, JWT secret, etc).
-
-4. Add sample data (optional but recommended):
-
+4. **Populate database with seed datasets**:
    ```bash
    npm run seed
    ```
 
-5. Start the server in development mode (auto-restarts when you save):
-
+5. **Start server in development mode**:
    ```bash
    npm run dev
+   # OR: npm start
    ```
 
-   Or start it normally:
-
-   ```bash
-   npm start
-   ```
-
-6. Open your browser at `http://localhost:5000` and you should see:
-
-   ```json
-   { "message": "AgriConnect backend is running" }
-   ```
-
-## Sample Login Accounts (after running the seed script)
-
-Password for both: `123456`
-
-- Admin  -> `admin@agriconnect.com`
-- Farmer -> `farmer@agriconnect.com`
-
-## API Endpoints
-
-### Auth
-- `POST /api/auth/register` - create an account
-- `POST /api/auth/login` - log in
-
-### Categories
-- `GET /api/categories` - list categories (public)
-- `POST /api/categories` - create (admin)
-- `DELETE /api/categories/:id` - delete (admin)
-
-### Products
-- `GET /api/products` - list products (public, filters: `?category=<id>`, `?organic=true`)
-- `GET /api/products/:id` - one product (public)
-- `POST /api/products` - create (farmer/admin)
-- `PUT /api/products/:id` - update (owner farmer/admin)
-- `DELETE /api/products/:id` - delete (owner farmer/admin)
-
-### Orders
-- `POST /api/orders` - place an order (customer)
-- `GET /api/orders/my` - my orders (logged-in)
-- `GET /api/orders/:id` - one order (owner/admin)
-- `GET /api/orders` - all orders (admin)
-- `PUT /api/orders/:id/status` - update status (admin)
-
-## Folder Structure
-
-```
-backend/
-  config/        Database connection and other config
-  controllers/   Functions that handle the logic for each route
-  models/        Mongoose database models (schemas)
-  routes/        API routes (URLs)
-  middleware/    Functions that run before controllers (e.g. auth)
-  seed.js        Script to add sample data
-  server.js      Main entry point that starts the server
-```
+   The backend will start listening at `http://localhost:5000`. You can inspect raw status at `http://localhost:5000/`.
