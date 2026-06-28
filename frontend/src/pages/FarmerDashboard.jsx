@@ -709,7 +709,7 @@ function FarmerDashboard() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-gray-400 mb-1">Crop Category</label>
                     <select
@@ -717,7 +717,7 @@ function FarmerDashboard() {
                       value={form.category}
                       onChange={handleFormChange}
                       required
-                      className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-700 dark:text-gray-250"
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-700 dark:text-gray-250"
                     >
                       <option value="">Select Category</option>
                       {categories.map((c) => (
@@ -739,7 +739,7 @@ function FarmerDashboard() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-bold text-gray-400 mb-1">Price (INR)</label>
                     <input
@@ -779,7 +779,7 @@ function FarmerDashboard() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-gray-400 mb-1">Discount (%)</label>
                     <input

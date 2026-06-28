@@ -102,56 +102,62 @@ function Cart() {
                 : "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=60";
 
               return (
-                <div key={item._id} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                  {/* Crop Thumbnail */}
-                  <img
-                    src={itemImage}
-                    alt={item.name}
-                    className="w-16 h-16 object-cover rounded-xl border border-gray-100 dark:border-gray-700 shrink-0"
-                  />
+                <div key={item._id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                  {/* Left Side: Thumbnail & Name info */}
+                  <div className="flex items-center gap-4 flex-1">
+                    {/* Crop Thumbnail */}
+                    <img
+                      src={itemImage}
+                      alt={item.name}
+                      className="w-16 h-16 object-cover rounded-xl border border-gray-100 dark:border-gray-700 shrink-0"
+                    />
 
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <Link to={`/products/${item._id}`} className="font-extrabold text-sm text-gray-800 dark:text-gray-150 hover:text-emerald-600 line-clamp-1">
-                      {item.name}
-                    </Link>
-                    <p className="text-xs text-gray-400">
-                      ₹{item.price} / {item.unit}
+                    {/* Info */}
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/products/${item._id}`} className="font-extrabold text-sm text-gray-800 dark:text-gray-150 hover:text-emerald-600 line-clamp-1">
+                        {item.name}
+                      </Link>
+                      <p className="text-xs text-gray-400">
+                        ₹{item.price} / {item.unit}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Right Side: Quantity, Subtotal and Delete button */}
+                  <div className="flex items-center justify-between sm:justify-end gap-6 shrink-0">
+                    {/* Quantity adjustment */}
+                    <div className="flex items-center border border-gray-300 dark:border-gray-750 rounded-xl bg-gray-50 dark:bg-gray-900 shrink-0">
+                      <button
+                        onClick={() => item.quantity > 1 && updateQuantity(item._id, item.quantity - 1)}
+                        className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="px-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                        className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Subtotal price */}
+                    <p className="w-16 text-right font-black text-sm text-emerald-600 dark:text-emerald-400 shrink-0">
+                      ₹{item.price * item.quantity}
                     </p>
-                  </div>
 
-                  {/* Quantity adjustment */}
-                  <div className="flex items-center border border-gray-300 dark:border-gray-750 rounded-xl bg-gray-50 dark:bg-gray-900 shrink-0">
+                    {/* Delete button */}
                     <button
-                      onClick={() => item.quantity > 1 && updateQuantity(item._id, item.quantity - 1)}
-                      className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
+                      onClick={() => removeFromCart(item._id)}
+                      className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
+                      title="Remove item"
                     >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="px-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">
-                      {item.quantity}
-                    </span>
-                    <button
-                      onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                      className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
-
-                  {/* Subtotal price */}
-                  <p className="w-16 text-right font-black text-sm text-emerald-600 dark:text-emerald-400 shrink-0">
-                    ₹{item.price * item.quantity}
-                  </p>
-
-                  {/* Delete button */}
-                  <button
-                    onClick={() => removeFromCart(item._id)}
-                    className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
-                    title="Remove item"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
               );
             })}

@@ -251,11 +251,11 @@ function ProductDetails() {
             </div>
 
             {/* Buttons grid */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-col sm:grid sm:grid-cols-3 gap-2.5">
               <button
                 onClick={handleAddToCart}
                 disabled={product.stock < 1}
-                className="col-span-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold py-3 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
+                className="w-full sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
               >
                 <ShoppingCart className="w-4 h-4" />
                 <span>Add to Cart</span>
@@ -263,7 +263,7 @@ function ProductDetails() {
 
               <button
                 onClick={() => toggleWishlist(product)}
-                className="bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-850 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-700 font-semibold py-3 rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1 text-xs cursor-pointer"
+                className="w-full bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-850 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-700 font-semibold py-3.5 rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
               >
                 <Heart className={`w-4 h-4 ${isInWishlist(product._id) ? "fill-rose-500 text-rose-500" : ""}`} />
                 <span>{isInWishlist(product._id) ? "Saved" : "Save"}</span>
