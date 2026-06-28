@@ -7,6 +7,17 @@
               >
                 Orders
               </Link>
+
+              {/* Farmers get a link to their dashboard */}
+              {user.role === "farmer" && (
+                <Link
+                  to="/farmer"
+                  className="text-gray-700 hover:text-brand-dark transition"
+                >
+                  Dashboard
+                </Link>
+              )}
+
               <span className="text-gray-600 text-sm hidden sm:inline">
                 Hi, {user.name}
               </span>

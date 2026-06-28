@@ -1,15 +1,3 @@
-      {/* Checkout page - only for logged-in users */}
-      <Route
-        path="/checkout"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <Checkout />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
       {/* My Orders page - only for logged-in users */}
       <Route
         path="/orders"
@@ -19,5 +7,17 @@
               <Orders />
             </Layout>
           </ProtectedRoute>
+        }
+      />
+
+      {/* Farmer dashboard - only for farmers */}
+      <Route
+        path="/farmer"
+        element={
+          <RoleRoute roles={["farmer"]}>
+            <Layout>
+              <FarmerDashboard />
+            </Layout>
+          </RoleRoute>
         }
       />
