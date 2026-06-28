@@ -103,4 +103,44 @@ async function logout(req, res) {
   res.json({ message: "Logged out successfully. Please remove the token on the client." });
 }
 
-module.exports = { register, login, logout };
+// Get the logged-in user's profile.
+// "protect" middleware already found the user and put it on req.user.
+async function getMe(req, res) {
+  res.json({
+    id: req.user._id,
+    name: req.user.name,
+    email: req.user.email,
+    role: req.user.role,
+    phone: req.user.phone,
+  });
+}
+
+// Change the logged-in user's password.
+async function changePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Please enter both passwords" });
+    }
+
+    // We need the full user (with password) to check the current password
+    const user = await User.findById(req.user._id);
+
+    // Check the current password is correct
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Current password is wrong" });
+    }
+
+    // Hash and save the new password
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.json({ message: "Password changed successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Something went wrong" });
+  }
+}
+
+module.exports = { register, login, logout, getMe, changePassword };
