@@ -6,6 +6,9 @@ stages:
 backend-test:
   stage: test
   image: node:20
+  rules:
+    - exists:
+        - backend/package.json
   script:
     - cd backend
     - npm install
@@ -26,3 +29,14 @@ backend-test:
     - node --check models/Category.js
     - node --check models/Product.js
     - node --check models/Order.js
+
+frontend-build:
+  stage: test
+  image: node:20
+  rules:
+    - exists:
+        - frontend/package.json
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
