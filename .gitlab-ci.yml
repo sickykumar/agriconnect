@@ -21,14 +21,17 @@ backend-test:
     - node --check controllers/categoryController.js
     - node --check controllers/productController.js
     - node --check controllers/orderController.js
+    - node --check controllers/reviewController.js
     - node --check routes/authRoutes.js
     - node --check routes/categoryRoutes.js
     - node --check routes/productRoutes.js
     - node --check routes/orderRoutes.js
+    - node --check routes/reviewRoutes.js
     - node --check models/User.js
     - node --check models/Category.js
     - node --check models/Product.js
     - node --check models/Order.js
+    - node --check models/Review.js
 
 frontend-build:
   stage: test
