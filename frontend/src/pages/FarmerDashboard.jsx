@@ -21,6 +21,7 @@ function FarmerDashboard() {
     description: "",
     category: "",
     price: "",
+    discount: "",
     stock: "",
     unit: "kg",
     location: "",
@@ -69,6 +70,7 @@ function FarmerDashboard() {
       await api.post("/products", {
         ...form,
         price: Number(form.price),
+        discount: Number(form.discount) || 0,
         stock: Number(form.stock),
       });
       toast.success("Product added");
@@ -79,6 +81,7 @@ function FarmerDashboard() {
         description: "",
         category: "",
         price: "",
+        discount: "",
         stock: "",
         unit: "kg",
         location: "",
@@ -185,15 +188,26 @@ function FarmerDashboard() {
             />
           </div>
           <div>
-            <label className="block mb-1 text-sm text-gray-700">Location</label>
+            <label className="block mb-1 text-sm text-gray-700">Discount (%)</label>
             <input
-              name="location"
-              value={form.location}
+              type="number"
+              name="discount"
+              value={form.discount}
               onChange={handleChange}
+              min="0"
+              max="100"
               className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3"
             />
           </div>
         </div>
+
+        <label className="block mb-1 text-sm text-gray-700">Location</label>
+        <input
+          name="location"
+          value={form.location}
+          onChange={handleChange}
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3"
+        />
 
         <label className="flex items-center gap-2 mb-4 text-sm text-gray-700">
           <input
@@ -235,6 +249,7 @@ function FarmerDashboard() {
                   <p className="font-medium text-gray-800">{product.name}</p>
                   <p className="text-sm text-gray-500">
                     ₹{product.price} / {product.unit} · Stock: {product.stock}
+                    {product.discount > 0 && ` · ${product.discount}% off`}
                   </p>
                 </div>
                 <button
