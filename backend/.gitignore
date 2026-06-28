@@ -1,0 +1,8 @@
+# Node modules folder (installed packages)
+node_modules/
+
+# Environment variables (keep secrets out of git)
+.env
+
+# Log files
+*.log
