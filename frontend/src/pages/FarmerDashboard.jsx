@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Plus, Trash2, Sprout, ShoppingBag, Landmark, TrendingUp, Settings, FileText, CheckCircle, Clock, RefreshCw } from "lucide-react";
+import { Plus, Trash2, Edit, Sprout, ShoppingBag, Landmark, TrendingUp, Settings, FileText, CheckCircle, Clock, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -47,6 +47,24 @@ function FarmerDashboard() {
   });
   const [saving, setSaving] = useState(false);
 
+  // Edit crop form states
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    description: "",
+    category: "",
+    price: "",
+    discount: "0",
+    stock: "",
+    unit: "kg",
+    location: "",
+    isOrganic: false,
+    weight: "1",
+    deliveryTime: "2-3 Days",
+    returnPolicy: "Perishable item. No return.",
+    images: []
+  });
+
   // Farmer Settings (KYC & Profile)
   const [profileForm, setProfileForm] = useState({
     name: user?.name || "",
@@ -86,9 +104,9 @@ function FarmerDashboard() {
     }
   };
 
-  async function handleImageUpload(files) {
+  async function handleImageUpload(files, isEdit = false) {
     setUploadingImage(true);
-    const uploadedUrls = [...(form.images || [])];
+    const uploadedUrls = isEdit ? [...(editForm.images || [])] : [...(form.images || [])];
     
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -110,15 +128,26 @@ function FarmerDashboard() {
       }
     }
     
-    setForm(prev => ({ ...prev, images: uploadedUrls }));
+    if (isEdit) {
+      setEditForm(prev => ({ ...prev, images: uploadedUrls }));
+    } else {
+      setForm(prev => ({ ...prev, images: uploadedUrls }));
+    }
     setUploadingImage(false);
   }
 
-  function handleRemoveImage(indexToRemove) {
-    setForm(prev => ({
-      ...prev,
-      images: prev.images.filter((_, idx) => idx !== indexToRemove)
-    }));
+  function handleRemoveImage(indexToRemove, isEdit = false) {
+    if (isEdit) {
+      setEditForm(prev => ({
+        ...prev,
+        images: prev.images.filter((_, idx) => idx !== indexToRemove)
+      }));
+    } else {
+      setForm(prev => ({
+        ...prev,
+        images: prev.images.filter((_, idx) => idx !== indexToRemove)
+      }));
+    }
   }
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -195,6 +224,52 @@ function FarmerDashboard() {
     } catch (error) {
       const message = error.response?.data?.message || "Crop upload failed";
       toast.error(message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Edit Product Helpers
+  function startEditProduct(p) {
+    setEditingProduct(p);
+    setEditForm({
+      name: p.name || "",
+      description: p.description || "",
+      category: p.category?._id || p.category || "",
+      price: p.price !== undefined ? p.price.toString() : "",
+      discount: p.discount !== undefined ? p.discount.toString() : "0",
+      stock: p.stock !== undefined ? p.stock.toString() : "",
+      unit: p.unit || "kg",
+      location: p.location || "",
+      isOrganic: !!p.isOrganic,
+      weight: p.weight !== undefined ? p.weight.toString() : "1",
+      deliveryTime: p.deliveryTime || "2-3 Days",
+      returnPolicy: p.returnPolicy || "Perishable item. No return.",
+      images: p.images || []
+    });
+  }
+
+  function handleEditFormChange(e) {
+    const { name, value, type, checked } = e.target;
+    setEditForm({ ...editForm, [name]: type === "checkbox" ? checked : value });
+  }
+
+  async function handleEditProduct(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api.put(`/products/${editingProduct._id}`, {
+        ...editForm,
+        price: Number(editForm.price),
+        discount: Number(editForm.discount) || 0,
+        stock: Number(editForm.stock),
+        weight: Number(editForm.weight) || 1
+      });
+      toast.success("Crop listing updated successfully!");
+      setEditingProduct(null);
+      loadDashboardData();
+    } catch (error) {
+      toast.error("Failed to update crop details.");
     } finally {
       setSaving(false);
     }
@@ -494,13 +569,24 @@ function FarmerDashboard() {
                         ₹{p.price} / {p.unit} · Stock: <span className="font-bold text-emerald-600">{p.stock}</span> · {p.isOrganic ? "Organic" : "Inorganic"}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteProduct(p._id)}
-                      className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditProduct(p)}
+                        className="p-2 text-emerald-650 hover:bg-emerald-50 dark:hover:bg-gray-750 rounded-xl transition cursor-pointer"
+                        title="Edit crop details"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p._id)}
+                        className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition cursor-pointer"
+                        title="Delete crop listing"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -810,6 +896,32 @@ function FarmerDashboard() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Delivery Time Estimate</label>
+                    <input
+                      name="deliveryTime"
+                      value={form.deliveryTime}
+                      onChange={handleFormChange}
+                      placeholder="e.g. 2-3 Days"
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Return / Refund Policy</label>
+                    <input
+                      name="returnPolicy"
+                      value={form.returnPolicy}
+                      onChange={handleFormChange}
+                      placeholder="e.g. Perishable items. No return."
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label className="block font-bold text-gray-400 mb-1.5">Crop Images</label>
                   <div
@@ -906,6 +1018,286 @@ function FarmerDashboard() {
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-lg shadow-emerald-500/10 cursor-pointer disabled:opacity-50 text-xs transition mt-2"
                 >
                   {saving ? "Publishing listing..." : "Publish Crop Listing"}
+                </button>
+              </form>
+            </m.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* EDIT PRODUCT (CROP) LISTING MODAL */}
+      <AnimatePresence>
+        {editingProduct && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <m.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl p-6 w-full max-w-xl max-h-[85vh] overflow-y-auto scrollbar-thin"
+            >
+              <div className="flex justify-between items-center mb-5 pb-2 border-b border-gray-100 dark:border-gray-800">
+                <h3 className="font-black text-gray-850 dark:text-gray-100 flex items-center gap-2">
+                  <Edit className="w-5 h-5 text-emerald-600 animate-pulse" />
+                  Edit Listed Crop Details
+                </h3>
+                <button type="button" onClick={() => setEditingProduct(null)} className="text-gray-400 hover:text-gray-600">✕</button>
+              </div>
+
+              <form onSubmit={handleEditProduct} className="space-y-4 text-xs text-gray-650">
+                <div>
+                  <label className="block font-bold text-gray-400 mb-1">Crop / Product Name</label>
+                  <input
+                    name="name"
+                    value={editForm.name}
+                    onChange={handleEditFormChange}
+                    required
+                    placeholder="e.g. Fresh Red Carrots"
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-gray-400 mb-1">Crop Description</label>
+                  <textarea
+                    name="description"
+                    value={editForm.description}
+                    onChange={handleEditFormChange}
+                    rows="3"
+                    placeholder="Cultivated using compost manure..."
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Crop Category</label>
+                    <select
+                      name="category"
+                      value={editForm.category}
+                      onChange={handleEditFormChange}
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-700 dark:text-gray-250"
+                    >
+                      <option value="">Select Category</option>
+                      {categories.map((c) => (
+                        <option key={c._id} value={c._id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Crop Location Source</label>
+                    <input
+                      name="location"
+                      value={editForm.location}
+                      onChange={handleEditFormChange}
+                      placeholder="e.g. Nashik, MH"
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Price (INR)</label>
+                    <input
+                      type="number"
+                      name="price"
+                      value={editForm.price}
+                      onChange={handleEditFormChange}
+                      required
+                      placeholder="₹40"
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Stock Vol</label>
+                    <input
+                      type="number"
+                      name="stock"
+                      value={editForm.stock}
+                      onChange={handleEditFormChange}
+                      required
+                      placeholder="50"
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Unit Weight</label>
+                    <input
+                      name="unit"
+                      value={editForm.unit}
+                      onChange={handleEditFormChange}
+                      placeholder="kg, dozen, bundle"
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Discount (%)</label>
+                    <input
+                      type="number"
+                      name="discount"
+                      value={editForm.discount}
+                      onChange={handleEditFormChange}
+                      min="0"
+                      max="99"
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-800 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Package Weight (kg)</label>
+                    <input
+                      type="number"
+                      name="weight"
+                      value={editForm.weight}
+                      onChange={handleEditFormChange}
+                      placeholder="1"
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-850 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Delivery Time Estimate</label>
+                    <input
+                      name="deliveryTime"
+                      value={editForm.deliveryTime}
+                      onChange={handleEditFormChange}
+                      placeholder="e.g. 2-3 Days"
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-850 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-gray-400 mb-1">Return / Refund Policy</label>
+                    <input
+                      name="returnPolicy"
+                      value={editForm.returnPolicy}
+                      onChange={handleEditFormChange}
+                      placeholder="e.g. Perishable items. No return."
+                      required
+                      className="w-full bg-gray-50 dark:bg-gray-955 border border-gray-300 dark:border-gray-850 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 text-gray-800 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-gray-400 mb-1.5">Crop Images</label>
+                  <div
+                    onDragEnter={handleDrag}
+                    onDragOver={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setDragActive(false);
+                      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                        handleImageUpload(e.dataTransfer.files, true);
+                      }
+                    }}
+                    onClick={() => document.getElementById("edit-crop-image-input").click()}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        document.getElementById("edit-crop-image-input").click();
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all duration-300 relative ${
+                      dragActive
+                        ? "border-emerald-500 bg-emerald-50/15 scale-[1.01]"
+                        : "border-gray-300 dark:border-gray-800 hover:border-emerald-500 bg-gray-50/50 dark:bg-gray-955/20"
+                    }`}
+                  >
+                    <input
+                      type="file"
+                      id="edit-crop-image-input"
+                      multiple
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          handleImageUpload(e.target.files, true);
+                        }
+                      }}
+                    />
+
+                    {uploadingImage ? (
+                      <div className="flex flex-col items-center justify-center space-y-1.5 py-3">
+                        <RefreshCw className="w-5 h-5 text-emerald-500 animate-spin" />
+                        <span className="text-[10px] text-gray-400 font-bold">Uploading to Cloudinary...</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-1 py-1">
+                        <span className="text-2xl block">📸</span>
+                        <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400">
+                          Drag & drop crop images here, or <span className="text-emerald-600 dark:text-emerald-400">browse</span>
+                        </p>
+                        <p className="text-[9px] text-gray-450">Supports PNG, JPG, JPEG (Max 5MB)</p>
+                      </div>
+                    )}
+
+                    {dragActive && (
+                      <m.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="absolute inset-0 bg-emerald-600/10 flex items-center justify-center rounded-2xl border border-emerald-500"
+                      >
+                        <span className="text-xs font-black text-emerald-600 animate-pulse">Drop Food Images!</span>
+                      </m.div>
+                    )}
+                  </div>
+
+                  {editForm.images && editForm.images.length > 0 && (
+                    <div className="grid grid-cols-4 gap-2 mt-3">
+                      {editForm.images.map((url, idx) => (
+                        <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-gray-850 group shadow-xs">
+                          <img
+                            src={url}
+                            alt="Crop preview"
+                            className="w-full h-full object-cover transition duration-350 group-hover:scale-105"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(idx, true)}
+                            className="absolute top-1 right-1 bg-red-650 hover:bg-red-750 text-white rounded-full p-1 shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <label className="flex items-center gap-2 cursor-pointer py-1 text-xs select-none">
+                  <input
+                    type="checkbox"
+                    name="isOrganic"
+                    checked={editForm.isOrganic}
+                    onChange={handleEditFormChange}
+                    className="accent-emerald-600 rounded cursor-pointer"
+                  />
+                  <span className="font-bold text-gray-600 dark:text-gray-300">This crop is certified Organic / Chemical-free</span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-lg shadow-emerald-500/10 cursor-pointer disabled:opacity-50 text-xs transition mt-2"
+                >
+                  {saving ? "Saving changes..." : "Save Changes"}
                 </button>
               </form>
             </m.div>
