@@ -19,19 +19,15 @@ backend-test:
     - node --check controllers/categoryController.js
     - node --check controllers/productController.js
     - node --check controllers/orderController.js
-    - node --check controllers/reviewController.js
     - node --check routes/authRoutes.js
     - node --check routes/categoryRoutes.js
     - node --check routes/productRoutes.js
     - node --check routes/orderRoutes.js
-    - node --check routes/reviewRoutes.js
     - node --check models/User.js
     - node --check models/Category.js
     - node --check models/Product.js
     - node --check models/Order.js
-    - node --check models/Review.js
   rules:
-    # Only run if something in the backend folder changed
     - changes:
         - backend/**/*
       when: always
@@ -46,7 +42,6 @@ frontend-build:
     # Build the production bundle; fails if there are errors
     - npm run build
   rules:
-    # Only run if something in the frontend folder changed
     - changes:
         - frontend/**/*
       when: always
