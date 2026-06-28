@@ -42,6 +42,14 @@ function Navbar() {
             {theme === "light" ? "\uD83C\uDF19" : "\u2600\uFE0F"}
           </button>
 
+          {/* Wishlist link */}
+          <Link
+            to="/wishlist"
+            className="text-gray-700 dark:text-gray-200 hover:text-brand-dark transition"
+          >
+            Wishlist
+          </Link>
+
           {/* Cart link with a count badge */}
           <Link
             to="/cart"
