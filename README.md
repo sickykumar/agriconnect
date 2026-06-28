@@ -1,5 +1,7 @@
 # AgriConnect - Farm Fresh Directly From Farmers 🌾
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-emerald?style=for-the-badge&logo=vercel)](https://agriconnect-seven-sigma.vercel.app/)
+
 AgriConnect is a premium, startup-ready **Agriculture Marketplace Platform** designed to eliminate middlemen by connecting local farmers directly with shopping customers. 
 
 This project is tailored specifically as a **college portfolio application** that showcases key full-stack engineering skills, including role-based access control, database relationships, visual analytics, responsive layout engineering, and mock payment gateway transactions.
