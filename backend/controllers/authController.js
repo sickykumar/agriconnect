@@ -95,4 +95,12 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login };
+// Log out the user.
+// Note: We use JWT, which is "stateless" - the server does not store sessions.
+// So logging out simply means the FRONTEND should delete the saved token.
+// This route just sends back a confirmation message.
+async function logout(req, res) {
+  res.json({ message: "Logged out successfully. Please remove the token on the client." });
+}
+
+module.exports = { register, login, logout };
