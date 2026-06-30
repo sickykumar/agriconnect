@@ -4,6 +4,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const emailService = require("../utils/emailService");
 
 // Small helper to create a login token for a user.
 function createToken(user) {
@@ -44,7 +45,7 @@ async function register(req, res) {
     });
 
     // 5. Send back a token and basic user info (never send the password)
-    res.status(201).json({
+    const responsePayload = {
       token: createToken(user),
       user: {
         id: user._id,
@@ -61,7 +62,16 @@ async function register(req, res) {
         walletBalance: user.walletBalance,
         profileImage: user.profileImage,
       },
-    });
+    };
+    res.status(201).json(responsePayload);
+
+    // 6. Send welcome + auto-reply emails (non-blocking — errors won't affect the response)
+    emailService.sendWelcomeEmail(user).catch((err) =>
+      console.error("Welcome email failed:", err.message)
+    );
+    emailService.sendAutoReply(user, "Account registered on AgriConnect successfully").catch((err) =>
+      console.error("Auto-reply email failed:", err.message)
+    );
   } catch (error) {
     res.status(500).json({ message: "Something went wrong" });
   }
@@ -307,44 +317,14 @@ async function forgotPassword(req, res) {
 
     await user.save();
 
-    // Mail configurations using process.env secrets
-    const nodemailer = require("nodemailer");
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USERNAME,
-        pass: process.env.EMAIL_PASSWORD,
-      },
-    });
+    // Send forgot-password email via the centralized email service
+    await emailService.sendForgotPasswordEmail(user, tempPass);
 
-    const mailOptions = {
-      from: `"AgriConnect Security" <${process.env.EMAIL_FROM}>`,
-      to: user.email,
-      subject: "AgriConnect Temporary Reset Password",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
-          <h2 style="color: #059669; text-align: center; margin-bottom: 5px;">AgriConnect</h2>
-          <p style="text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: bold; margin-top: 0;">Direct Farm Marketplace</p>
-          <hr style="border: none; border-top: 1px solid #e2e8f0;" />
-          <p>Hello <strong>${user.name}</strong>,</p>
-          <p>We received a request to recover your login credentials. Use the temporary secure password below to access your account:</p>
-          <div style="text-align: center; margin: 25px 0;">
-            <span style="font-size: 26px; font-weight: bold; font-family: monospace; background-color: #f0fdf4; border: 1px dashed #10b981; padding: 12px 24px; border-radius: 12px; color: #047857; letter-spacing: 3px; display: inline-block;">
-              ${tempPass}
-            </span>
-          </div>
-          <p style="color: #dc2626; font-weight: bold; margin-bottom: 5px;">⚠️ SECURITY ALERT & EXPIRE LIMIT:</p>
-          <ul style="margin-top: 5px; padding-left: 20px;">
-            <li style="color: #dc2626; font-weight: bold;">This password expires in exactly <strong>5 minutes</strong>.</li>
-            <li>After logging in, you <strong>MUST</strong> navigate to your settings and change this password immediately for security.</li>
-          </ul>
-          <hr style="border: none; border-top: 1px solid #e2e8f0; margin-top: 25px;" />
-          <p style="font-size: 10px; color: #94a3b8; text-align: center; line-height: 1.5;">If you did not request a password reset, please secure your email account credentials immediately.</p>
-        </div>
-      `,
-    };
+    // Auto-reply confirmation
+    emailService.sendAutoReply(user, "Password reset requested — temporary password sent").catch((err) =>
+      console.error("Auto-reply email failed:", err.message)
+    );
 
-    await transporter.sendMail(mailOptions);
     res.json({ message: "A temporary 5-minute password has been dispatched to your email address." });
   } catch (error) {
     console.error("Forgot password error:", error);

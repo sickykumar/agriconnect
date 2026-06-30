@@ -3,6 +3,7 @@
 
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const emailService = require("../utils/emailService");
 
 // Place a new order (customer only).
 // The customer sends a list of items, a shipping address, and a payment method.
@@ -79,6 +80,15 @@ async function placeOrder(req, res) {
         isPaid: true,
       });
 
+      // Send order confirmation + auto-reply (non-blocking)
+      const populatedWallet = await Order.findById(order._id).populate("items.product", "name");
+      emailService.sendOrderConfirmationEmail(req.user, populatedWallet).catch((e) =>
+        console.error("Order confirmation email failed:", e.message)
+      );
+      emailService.sendAutoReply(req.user, "Your order was placed successfully on AgriConnect").catch((e) =>
+        console.error("Auto-reply email failed:", e.message)
+      );
+
       return res.status(201).json({ order, walletBalance: customer.walletBalance });
     }
 
@@ -114,6 +124,15 @@ async function placeOrder(req, res) {
 
       return res.status(201).json({ order, checkoutUrl: session.url });
     }
+
+    // Send order confirmation for COD orders (non-blocking)
+    const populatedCod = await Order.findById(order._id).populate("items.product", "name");
+    emailService.sendOrderConfirmationEmail(req.user, populatedCod).catch((e) =>
+      console.error("Order confirmation email failed:", e.message)
+    );
+    emailService.sendAutoReply(req.user, "Your order was placed successfully on AgriConnect").catch((e) =>
+      console.error("Auto-reply email failed:", e.message)
+    );
 
     res.status(201).json(order);
   } catch (error) {
@@ -263,6 +282,18 @@ async function updateOrderStatus(req, res) {
     }
 
     await order.save();
+
+    // Send order status email to customer (non-blocking)
+    const User = require("../models/User");
+    const customer = await User.findById(order.customer).select("name email");
+    if (customer) {
+      emailService.sendOrderStatusEmail(customer, order, status).catch((e) =>
+        console.error("Order status email failed:", e.message)
+      );
+      emailService.sendAutoReply(customer, `Your order status was updated to: ${status}`).catch((e) =>
+        console.error("Auto-reply email failed:", e.message)
+      );
+    }
 
     if (payoutMessage) {
       return res.json({ message: payoutMessage, order, walletBalance: updatedWalletBalance });
