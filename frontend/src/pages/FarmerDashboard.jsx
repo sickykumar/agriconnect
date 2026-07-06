@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Plus, Trash2, Edit, Sprout, ShoppingBag, Landmark, TrendingUp, Settings, FileText, CheckCircle, Clock, RefreshCw } from "lucide-react";
+import { Plus, Trash2, Edit, Sprout, ShoppingBag, Landmark, TrendingUp, Settings, FileText, CheckCircle, Clock, RefreshCw, Bell } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
+import KisanAlerts from "../components/KisanAlerts";
 
 // Mock revenue data for visual Recharts display
 const SALES_GRAPH_DATA = [
@@ -389,6 +390,7 @@ function FarmerDashboard() {
           { id: "analytics", label: "Overview Stats", icon: TrendingUp },
           { id: "crops", label: "Manage Crops", icon: Sprout },
           { id: "orders", label: "Customer Orders", icon: ShoppingBag },
+          { id: "alerts", label: "Kisan Alerts", icon: Bell },
           { id: "settings", label: "Farm KYC Profile", icon: Settings }
         ].map((tab) => {
           const Icon = tab.icon;
@@ -655,7 +657,12 @@ function FarmerDashboard() {
           </div>
         )}
 
-        {/* TAB 4: FARM KYC SETTINGS */}
+        {/* TAB 4: KISAN ALERTS */}
+        {activeTab === "alerts" && (
+          <KisanAlerts user={user} />
+        )}
+
+        {/* TAB 5: FARM KYC SETTINGS */}
         {activeTab === "settings" && (
           <form onSubmit={handleUpdateProfile} className="bg-white/80 dark:bg-gray-800/80 p-6 rounded-3xl border border-gray-150/40 dark:border-gray-700/40 shadow-lg space-y-6">
             <h3 className="font-extrabold text-sm text-gray-800 dark:text-gray-150 flex items-center gap-1.5 pb-2 border-b border-gray-100 dark:border-gray-750">

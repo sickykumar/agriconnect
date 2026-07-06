@@ -6,6 +6,7 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
+import WeatherWarningCard from "../components/kisan-alerts/WeatherWarningCard";
 
 const STATUS_OPTIONS = [
   "pending",
@@ -201,6 +202,9 @@ function AdminDashboard() {
           <h2 className="text-xl font-black">₹{user?.walletBalance || 0}</h2>
         </div>
       </div>
+
+      {/* Weather Dashboard Panel */}
+      <WeatherWarningCard location={user?.farmAddress || "Nashik, Maharashtra"} />
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-bold text-gray-400 gap-6 overflow-x-auto scrollbar-none">

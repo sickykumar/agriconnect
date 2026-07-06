@@ -100,8 +100,8 @@ function Footer() {
           <ul className="space-y-2.5 text-xs text-gray-500 dark:text-gray-400">
             <li className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <a href="mailto:support@agriconnect.com" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-                sickykumar01@gmail.com
+              <a href="mailto:connect@sickykumar.in" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                connect@sickykumar.in
               </a>
             </li>
             <li className="flex items-center gap-2">
@@ -126,7 +126,7 @@ function Footer() {
       </div>
 
       <div className="border-t border-gray-200 dark:border-gray-800 py-6 text-center text-xs text-gray-400">
-        © {new Date().getFullYear()} AgriConnect. Developed by Sicky Kumar. All rights reserved.
+        © {new Date().getFullYear()} AgriConnect. Developed by AgriConnect Groups. All rights reserved.
       </div>
 
       {/* Terms & Privacy Modal */}

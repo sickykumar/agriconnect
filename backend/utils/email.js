@@ -417,6 +417,42 @@ function buildOrderStatusEmail(user, order, newStatus) {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Template 6 – Newsletter Welcome Email
+// ─────────────────────────────────────────────────────────────
+/**
+ * @param {string} email – recipient address
+ * @returns {{ subject: string, html: string }}
+ */
+function buildNewsletterWelcomeEmail(email) {
+  const subject = "🌾 Welcome to AgriConnect Newsletter – Stay Freshly Informed!";
+  const body = `
+    <p style="color:#374151;font-size:16px;line-height:1.7;">Hello subscriber! 👋</p>
+    <p style="color:#374151;font-size:15px;line-height:1.7;">
+      Thank you for subscribing to the <strong>AgriConnect Weekly Newsletter</strong>! 
+      You are now part of our community dedicated to fair trade agriculture, direct sourcing, and organic living.
+    </p>
+
+    <div style="background:linear-gradient(135deg,${BRAND_LIGHT},#ffffff);border:1px solid ${BRAND_BORDER};
+                border-radius:16px;padding:24px;margin:24px 0;">
+      <h3 style="margin:0 0 16px;color:${BRAND_DARK};font-size:16px;">🌱 Here's what you will receive:</h3>
+      <ul style="margin:0;padding-left:20px;color:#374151;font-size:14px;line-height:2.1;">
+        <li>⚡ <strong>Exclusive Discounts</strong>: Direct coupons on farm-fresh listings.</li>
+        <li>🌾 <strong>Seasonal Reports</strong>: Know what's harvesting near you this month.</li>
+        <li>📡 <strong>AgriTech Updates</strong>: Read about the latest AI, IoT, and crop sensors.</li>
+        <li>🥦 <strong>Organic Tips</strong>: Clean, chemical-free gardening and health advice.</li>
+      </ul>
+    </div>
+
+    ${ctaButton("Start Browsing Produce →", FRONTEND_URL)}
+
+    <p style="color:#6b7280;font-size:13px;margin-top:16px;line-height:1.6;">
+      Need anything? Reply to this email or visit our website's AgriBot helper anytime. Happy farming! 🌿
+    </p>`;
+
+  return { subject, html: emailShell("Welcome to the AgriConnect Weekly Newsletter!", body) };
+}
+
+// ─────────────────────────────────────────────────────────────
 // Exports
 // ─────────────────────────────────────────────────────────────
 module.exports = {
@@ -425,4 +461,5 @@ module.exports = {
   buildForgotPasswordEmail,
   buildOrderConfirmationEmail,
   buildOrderStatusEmail,
+  buildNewsletterWelcomeEmail,
 };

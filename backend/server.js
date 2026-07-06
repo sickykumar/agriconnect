@@ -31,6 +31,8 @@ app.use("/api/orders", require("./routes/orderRoutes"));
 app.use("/api/reviews", require("./routes/reviewRoutes"));
 app.use("/api/upload", require("./routes/uploadRoutes"));
 app.use("/api/withdrawals", require("./routes/withdrawalRoutes"));
+app.use("/api/weather", require("./routes/weatherRoutes"));
+app.use("/api/advisory", require("./routes/advisoryRoutes"));
 
 // 7. Start the server
 const PORT = process.env.PORT || 5001;

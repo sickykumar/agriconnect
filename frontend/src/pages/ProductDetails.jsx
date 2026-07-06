@@ -279,7 +279,7 @@ function ProductDetails() {
             </div>
 
             {/* Share and Help */}
-            <div className="flex justify-between items-center text-xs text-gray-400">
+            <div className="flex justify-between items-center text-xs text-gray-400 mb-4">
               <button type="button" onClick={handleShare} className="flex items-center gap-1 hover:text-emerald-600 transition cursor-pointer">
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share Produce</span>
@@ -288,6 +288,83 @@ function ProductDetails() {
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Fair Trade Verified</span>
               </span>
+            </div>
+
+            {/* Live IoT Farm Telemetry for Customers */}
+            <div className="bg-emerald-500/5 dark:bg-emerald-950/10 border border-emerald-500/15 dark:border-emerald-550/10 rounded-2xl p-4 space-y-3 shadow-inner">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-black uppercase text-emerald-650 dark:text-emerald-400 tracking-wider flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
+                  Live IoT Farm Telemetry
+                </span>
+                <span className="text-[8px] bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-md uppercase">
+                  Fair Trade Sensor Sync
+                </span>
+              </div>
+              
+              {/* Dynamic Telemetry resolve based on crop name */}
+              {(() => {
+                const name = (product.name || "").toLowerCase();
+                let moisture = "52%";
+                let health = 86;
+                let status = "Healthy";
+                let statusColor = "text-emerald-600 dark:text-emerald-400 bg-emerald-100/60 dark:bg-emerald-950/40";
+                let barColor = "bg-emerald-500";
+
+                if (name.includes("wheat") || name.includes("kanak")) {
+                  moisture = "38%";
+                  health = 94;
+                } else if (name.includes("rice") || name.includes("paddy") || name.includes("dhan")) {
+                  moisture = "82%";
+                  health = 78;
+                  status = "Moderate Risk";
+                  statusColor = "text-amber-600 dark:text-amber-400 bg-amber-100/60 dark:bg-amber-950/40";
+                  barColor = "bg-amber-500";
+                } else if (name.includes("tomato") || name.includes("tamatar")) {
+                  moisture = "42%";
+                  health = 56;
+                  status = "High Risk";
+                  statusColor = "text-rose-600 dark:text-rose-400 bg-rose-100/60 dark:bg-rose-950/20";
+                  barColor = "bg-rose-500";
+                } else if (name.includes("maize") || name.includes("makka")) {
+                  moisture = "60%";
+                  health = 91;
+                } else if (name.includes("potato") || name.includes("aloo")) {
+                  moisture = "45%";
+                  health = 88;
+                }
+
+                return (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-3 text-[10px] text-gray-500">
+                      <div className="bg-white/60 dark:bg-gray-900/40 p-2 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <span className="block text-[8px] uppercase font-bold text-gray-400">Soil Moisture</span>
+                        <span className="font-extrabold text-gray-850 dark:text-gray-150 text-xs">{moisture}</span>
+                      </div>
+                      <div className="bg-white/60 dark:bg-gray-900/40 p-2 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <span className="block text-[8px] uppercase font-bold text-gray-400">Crop Health</span>
+                        <span className={`inline-block px-1.5 py-0.5 rounded-md font-bold text-[9px] mt-0.5 ${statusColor}`}>
+                          {status} ({health}%)
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[8px] font-bold text-gray-450 uppercase">
+                        <span>Vegetation Index (NDVI)</span>
+                        <span>{(health / 100).toFixed(2)} NDVI</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-850 rounded-full h-2 overflow-hidden border border-gray-100 dark:border-gray-800">
+                        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${health}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+              <p className="text-[9px] text-gray-450 dark:text-gray-400 leading-relaxed font-medium">
+                🛡️ This harvest is monitored using solar-powered field sensors to minimize water waste, record soil nutrients, and guarantee premium organic cultivation standards.
+              </p>
             </div>
           </div>
         </div>

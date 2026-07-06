@@ -1,22 +1,17 @@
+// src/components/AiChatbot.jsx
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, Sparkles, User, Bot } from "lucide-react";
-
-// Predefined mock answers for college project demo
-const CHAT_RESPONSES = [
-  { keywords: ["buy", "order", "purchase"], response: "To buy products, click on 'Add to Cart' on any crop. Then go to your Cart, click 'Checkout', and choose Cash on Delivery or Card payment!" },
-  { keywords: ["sell", "farmer", "register farmer"], response: "Farmers can register by selecting the 'Farmer' role during registration. Once registered, log in to access your Farmer Dashboard to list products!" },
-  { keywords: ["organic", "pesticide"], response: "Organic products are certified chemical-free! Look for the green 'Organic' badge on our products listed on the Home page." },
-  { keywords: ["delivery", "time", "days"], response: "Most fresh crops are delivered directly from local farms within 1-2 days to ensure maximum freshness." },
-  { keywords: ["price", "cheap", "cost"], response: "AgriConnect connects you directly to farmers, cutting out middlemen. This ensures farmers earn more while you get fresh products at lower costs." },
-  { keywords: ["admin", "approval", "verify"], response: "Admin accounts can view all registered farmers and approve them. If you register a new farmer, log in as admin@agriconnect.com to approve them!" },
-  { keywords: ["hello", "hi", "hey"], response: "Hello! I am AgriBot, your farming assistant. How can I help you today?" }
-];
+import api from "../api/axios";
 
 function AiChatbot() {
   const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState([
-    { sender: "bot", text: "Welcome to AgriConnect! Ask me anything about buying fresh crops, farmer registration, or crop delivery." }
+    { 
+      sender: "bot", 
+      text: "Welcome to AgriConnect! 🌾\n\nI can assist you with:\n• 🛒 Buying fresh produce\n• 👨‍🌾 Farmer registration\n• 📡 Crop sensor IoT telemetry\n• 🚚 Delivery & shipping times\n\nHow can I help you today?" 
+    }
   ]);
   const [input, setInput] = useState("");
 
@@ -26,28 +21,47 @@ function AiChatbot() {
     return () => window.removeEventListener("open-agribot", handleOpenChat);
   }, []);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim() || loading) return;
 
-    const userMessage = { sender: "user", text: input };
-    setMessages((prev) => [...prev, userMessage]);
-
-    const text = input.toLowerCase();
-    let botReplyText = "I'm sorry, I didn't quite get that. Try asking about 'buying crops', 'farmer registration', or 'delivery time'.";
-
-    // Simple keyword search
-    for (const item of CHAT_RESPONSES) {
-      if (item.keywords.some(keyword => text.includes(keyword))) {
-        botReplyText = item.response;
-        break;
-      }
-    }
-
-    setTimeout(() => {
-      setMessages((prev) => [...prev, { sender: "bot", text: botReplyText }]);
-    }, 600);
-
+    const currentInput = input;
     setInput("");
+
+    // Append user message immediately
+    const userMessage = { sender: "user", text: currentInput };
+    setMessages((prev) => [...prev, userMessage]);
+    
+    // Add temporary "typing..." indicator from bot
+    setLoading(true);
+    setMessages((prev) => [...prev, { sender: "bot", text: "typing...", isTyping: true }]);
+
+    try {
+      const res = await api.post("/advisory/chat", { message: currentInput });
+      const botResponse = res.data?.response || "I am having trouble processing your query right now.";
+      
+      // Replace the typing indicator with the real response
+      setMessages((prev) => {
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        if (next[lastIdx] && next[lastIdx].isTyping) {
+          next[lastIdx] = { sender: "bot", text: botResponse };
+        }
+        return next;
+      });
+    } catch (err) {
+      console.error("AgriBot chat error:", err);
+      // Fallback
+      setMessages((prev) => {
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        if (next[lastIdx] && next[lastIdx].isTyping) {
+          next[lastIdx] = { sender: "bot", text: "I am currently having connectivity issues. Please try again soon." };
+        }
+        return next;
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,12 +78,12 @@ function AiChatbot() {
             <div className="bg-gradient-to-r from-emerald-600 to-green-500 p-4 text-white flex items-center justify-between shadow-md">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 animate-pulse" />
-                <span className="font-semibold text-sm">AgriBot Crop Assistant</span>
+                <span className="font-semibold text-sm">AgriBot Assistant</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="hover:bg-white/20 p-1 rounded-full transition"
+                className="hover:bg-white/20 p-1 rounded-full transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -81,30 +95,32 @@ function AiChatbot() {
                 <div key={i} className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`flex items-start gap-1.5 max-w-[80%] p-2 rounded-xl ${
                     m.sender === "user" 
-                      ? "bg-emerald-600 text-white rounded-tr-none" 
-                      : "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-200 dark:border-gray-700"
+                      ? "bg-emerald-600 text-white rounded-tr-none shadow-md" 
+                      : "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-200 dark:border-gray-700 shadow-sm"
                   }`}>
-                    {m.sender === "bot" ? <Bot className="w-3.5 h-3.5 mt-0.5 text-emerald-600" /> : <User className="w-3.5 h-3.5 mt-0.5 text-white" />}
-                    <span>{m.text}</span>
+                    {m.sender === "bot" ? <Bot className="w-3.5 h-3.5 mt-0.5 text-emerald-600 shrink-0" /> : <User className="w-3.5 h-3.5 mt-0.5 text-white shrink-0" />}
+                    <span className="whitespace-pre-wrap leading-relaxed">{m.text}</span>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Input Bar */}
-            <div className="p-2 bg-gray-50 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 flex gap-1">
+            <div className="p-2 bg-gray-50 dark:bg-gray-955 border-t border-gray-200 dark:border-gray-800 flex gap-1">
               <input
                 type="text"
-                placeholder="Ask AgriBot..."
+                placeholder={loading ? "AgriBot is typing..." : "Ask AgriBot..."}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                className="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                disabled={loading}
+                className="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-gray-850 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={handleSend}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white p-1.5 rounded-lg transition"
+                disabled={loading}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white p-1.5 rounded-lg transition cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -121,7 +137,7 @@ function AiChatbot() {
         onClick={() => setIsOpen(!isOpen)}
         className="bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white p-4 rounded-full shadow-lg flex items-center justify-center relative cursor-pointer group"
       >
-        <MessageSquare className="w-6 h-6" />
+        <MessageSquare className="w-6 h-6 animate-pulse" />
         <span className="absolute right-full mr-2 hidden group-hover:inline bg-gray-900/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap backdrop-blur-sm">
           Chat with AgriBot
         </span>

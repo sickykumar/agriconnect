@@ -6,8 +6,12 @@ import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
 import SkeletonGrid from "../components/SkeletonGrid";
 import EmptyState from "../components/EmptyState";
+import WeatherWarningCard from "../components/kisan-alerts/WeatherWarningCard";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 function Home() {
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,11 +100,20 @@ function Home() {
     setFaqOpen(faqOpen === index ? null : index);
   };
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     if (!newsletterEmail) return;
-    alert(`Thank you for subscribing! Newsletter will be sent to ${newsletterEmail}`);
-    setNewsletterEmail("");
+    
+    const loadingToast = toast.loading("Processing your subscription...");
+    try {
+      const res = await api.post("/advisory/subscribe", { email: newsletterEmail });
+      toast.success(res.data?.message || "Successfully subscribed to newsletter!", { id: loadingToast });
+      setNewsletterEmail("");
+    } catch (err) {
+      console.error("Newsletter subscribe error:", err);
+      const msg = err.response?.data?.message || "Failed to subscribe. Please try again.";
+      toast.error(msg, { id: loadingToast });
+    }
   };
 
   return (
@@ -150,6 +163,15 @@ function Home() {
           </div>
         </div>
       </m.div>
+
+      {/* LIVE AGRICULTURAL WEATHER PANEL */}
+      <div className="space-y-4">
+        <h2 className="text-xl font-black text-gray-800 dark:text-gray-150 flex items-center gap-2">
+          <span className="w-2.5 h-6 bg-emerald-600 rounded-full animate-pulse"></span>
+          Live Regional Weather Diagnostics
+        </h2>
+        <WeatherWarningCard location={user?.farmAddress || "Hooghly, West Bengal"} />
+      </div>
 
       {/* 2. CATEGORY QUICK SLIDER CARDS */}
       <div>
