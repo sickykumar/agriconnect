@@ -1,85 +1,115 @@
-# AgriConnect - Farm Fresh Directly From Farmers 🌾
+<div align="center">
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-emerald?style=for-the-badge&logo=vercel)](https://agriconnect-seven-sigma.vercel.app/)
+# AgriConnect — Farm Fresh Directly From Farmers
 
-AgriConnect is a premium, startup-ready **Agriculture Marketplace Platform** designed to eliminate middlemen by connecting local farmers directly with shopping customers. 
+**A full-stack MERN agriculture marketplace connecting local farmers directly with customers — featuring role-isolated dashboards, Recharts analytics, KYC verification, and AgriBot AI assistance.**
 
-This project is tailored specifically as a **college portfolio application** that showcases key full-stack engineering skills, including role-based access control, database relationships, visual analytics, responsive layout engineering, and mock payment gateway transactions.
+[![Live Demo](https://img.shields.io/badge/Live-Vercel_App-10b981?style=for-the-badge&logo=vercel&logoColor=white)](https://agriconnect-seven-sigma.vercel.app/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=black)](https://tailwindcss.com/)
+[![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?style=for-the-badge&logo=stripe&logoColor=white)](https://stripe.com/)
 
----
+[**View Live Demo**](https://agriconnect-seven-sigma.vercel.app/) · [**Report Bug**](https://github.com/sickykumar/agriconnect/issues) · [**Request Feature**](https://github.com/sickykumar/agriconnect/issues)
 
-## 🚀 Key Features
-
-### 👤 Role-Based Portals & Dashboards
-1. **Customer Portal**:
-   - Explore fresh crop catalogs with location-based filtering, organic tag toggling, and client-side keyword search.
-   - Dynamic Shopping Cart and billing summaries (GST calculations, shipping tier rates).
-   - Custom Coupon inputs supporting mock validations (e.g. `FARMER10` for 10% off).
-   - Simulated Checkout supporting Cash on Delivery (COD), Stripe card inputs, or Razorpay UPI payments.
-   - Stepper-based Order Tracking that auto-polls the server in the background (real-time transition visualizer).
-2. **Farmer Portal**:
-   - Cultivate and manage crop listings (Publish new crop, update stock details, delete expired items).
-   - visual **Monthly Earnings Analytics** using responsive Area Charts from Recharts.
-   - **Order Dispatch Dashboard** to review customer shipping addresses and select tracking status milestones (packed, shipped, out for delivery).
-   - **Farm Profile KYC Setup** to log details (Farm name, Aadhaar, PAN card, IFSC bank account credentials) and request cash settlement transfers from their wallet.
-3. **Super Admin Console**:
-   - **Farmer Verification Queue**: An administrative checkpoint where pending cultivators must be audited and approved before their crop listings are published.
-   - Taxonomy Categories Manager (add, inspect, and remove crop categories).
-   - Comprehensive system-wide registry listing all Customer and Farmer accounts.
-
-### 🌟 Premium UI/UX Details
-- **Glassmorphic Styling**: Elegant card layouts using translucent blurs and subtle borders.
-- **Dark/Light Mode**: Smooth transitions between themes synchronized via React Context.
-- **Framer Motion Animations**: Card hover scaling, loading skeleton indicators, and smooth modal fade-ins.
-- **AI Crop Assistant (AgriBot)**: A floating interactive chatbot that answers queries about buying, registering, and shipping times.
+</div>
 
 ---
 
-## 🛠️ Tech Stack
+## Key Features by Role
 
-- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion, Lucide Icons, Recharts.
-- **Backend**: Node.js + Express.js, MongoDB + Mongoose.
-- **Authentication**: JWT token-based authorization.
-- **Database**: MongoDB Atlas or local MongoDB server.
+| Role | Capabilities |
+| --- | --- |
+| **Customer** | Browse fresh crops with location filtering, organic tags, and search; dynamic cart with GST & shipping breakdown; coupon support (`FARMER10`); simulated COD, Stripe & UPI checkout; live stepper order tracking |
+| **Farmer** | Publish & manage crop listings and stock; track monthly earnings with interactive **Recharts** Area Charts; dispatch orders through tracking milestones (`packed` → `shipped` → `out for delivery`); Farm Profile KYC & wallet settlement requests |
+| **Super Admin** | Audit and approve pending farmers in the verification queue before listings go live; manage crop categories; oversee all customer & farmer accounts |
 
 ---
 
-## 📂 Project Structure
+## UI/UX & AI Highlights
+
+- **Glassmorphic Design & Dark/Light Mode:** Translucent card surfaces with smooth React Context theme switching.
+- **Motion & Loading States:** Framer Motion transitions, hover micro-interactions, and skeleton loaders.
+- **AgriBot Assistant:** Interactive floating chatbot helping users with buying, registration, and shipping queries.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, Vite 5, React Router 6, Tailwind CSS 3, Framer Motion, Recharts, Lucide React, React Hot Toast, Axios |
+| **Backend** | Node.js, Express 4, Mongoose 8, JWT, Bcryptjs, Multer, Cloudinary, Stripe, Nodemailer, Brevo |
+
+---
+
+## Project Structure
 
 ```text
 agriconnect/
-├── backend/                # Express API Backend
-│   ├── config/             # DB settings
-│   ├── controllers/        # Request handlers (auth, crops, orders)
-│   ├── models/             # Database Schemas (User, Product, Order)
-│   ├── routes/             # API Router endpoints
-│   ├── seed.js             # High-fidelity DB seeding script
-│   └── server.js           # Server initializer
-│
-└── frontend/               # React Vite Frontend
-    ├── src/
-    │   ├── api/            # Axios API config
-    │   ├── components/     # UI elements (Navbar, Footer, ProductCard, Chatbot)
-    │   ├── context/        # React state contexts (Auth, Cart, Theme)
-    │   ├── pages/          # Dashboard panels and catalog views
-    │   ├── App.jsx         # App router links
-    │   └── main.jsx        # App mounting root with warning silencing
+├── backend/
+│   ├── config/          # Database configuration
+│   ├── controllers/     # Auth, crops & order handlers
+│   ├── models/          # Mongoose schemas (User, Product, Order)
+│   ├── routes/          # Express REST API routes
+│   ├── seed.js          # Database seeding script
+│   └── server.js        # Backend entry point
+└── frontend/
+    └── src/
+        ├── api/         # Axios API client
+        ├── components/  # Navbar, Footer, ProductCard, Chatbot
+        ├── context/     # Auth, Cart & Theme contexts
+        ├── pages/       # Customer, Farmer & Super Admin dashboards
+        ├── App.jsx      # Application routes
+        └── main.jsx     # Entry point
 ```
 
 ---
 
-## 🔑 Test Credentials (Password: `123456`)
+## Quick Start (Local Development)
 
-Run the database seed script to auto-generate the following testing accounts:
-- **Super Admin**: `admin@agriconnect.com`
-- **Approved Farmer**: `farmer@agriconnect.com`
-- **Pending Farmer**: `suresh@agriconnect.com`
-- **Shopping Customer**: `customer@agriconnect.com`
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sickykumar/agriconnect.git
+cd agriconnect
+```
+
+### 2. Backend setup
+
+```bash
+cd backend
+npm install
+npm run seed   # Optional: seeds demo accounts & sample crops
+npm run dev
+```
+
+### 3. Frontend setup
+
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+For detailed folder-level configuration, see [backend/README.md](./backend/README.md) and [frontend/README.md](./frontend/README.md).
 
 ---
 
-## 📝 Setup Instructions
+## Demo Accounts (Password: `123456`)
 
-Refer to individual folders for specific environment files and execution guidelines:
-1. **Backend setup**: See the [backend/README.md](file:///d:/Ai%20Powered%2520Agriculture%2520App/agriconnect/backend/README.md)
-2. **Frontend setup**: See the [frontend/README.md](file:///d:/Ai%20Powered%2520Agriculture%2520App/agriconnect/frontend/README.md)
+After running `npm run seed` in `backend/`:
+
+| Role | Email |
+| --- | --- |
+| **Super Admin** | `admin@agriconnect.com` |
+| **Approved Farmer** | `farmer@agriconnect.com` |
+| **Pending Farmer** | `suresh@agriconnect.com` |
+| **Customer** | `customer@agriconnect.com` |
+
+---
+
+## Author
+
+Created by **[Sicky Kumar](https://sickykumar.in)** · Live Demo: **[agriconnect-seven-sigma.vercel.app](https://agriconnect-seven-sigma.vercel.app/)**
