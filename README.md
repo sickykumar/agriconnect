@@ -15,6 +15,15 @@
 
 </div>
 
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/5d7247c4-b3f2-48e5-a48e-4ffb0260d11c" />
+
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/5f62e189-0ca5-4465-9e47-7d18ca8c3994" />
+
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/d2f235b9-b438-428b-8429-fe9ea7beed33" />
+
 ---
 
 ## Key Features by Role
